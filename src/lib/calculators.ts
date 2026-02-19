@@ -11,7 +11,7 @@ export type Opening = {
     height: number;
 };
 
-// --- CIELO RASO ---
+// --- CIELO RASO JUNTA TOMADA ---
 export type CeilingMaterialsInput = {
     area: number;
 };
@@ -35,7 +35,7 @@ export function calculateCeilingMaterials(input: CeilingMaterialsInput): Materia
         tornillosT2aguja: 24,
     };
 
-    const materials = [
+    const materials: Omit<MaterialItem, 'quantity'>[] = [
         { description: "Solera de 35 mm", consumptionRate: consumptionRates.solera, unit: "ml", category: "Estructura" },
         { description: "Montante de 35 mm", consumptionRate: consumptionRates.montante, unit: "ml", category: "Estructura" },
         { description: "Placa de 9,5 mm", consumptionRate: consumptionRates.placa, unit: "un", category: "Emplacado" },
@@ -50,10 +50,97 @@ export function calculateCeilingMaterials(input: CeilingMaterialsInput): Materia
     
     return materials.map(m => ({
         ...m,
-        quantity: Math.round(area * m.consumptionRate * wasteFactor),
+        quantity: Math.round(area * m.consumptionRate! * wasteFactor),
     }));
 }
 
+// --- CIELO RASO DESMONTABLE ---
+export type SuspendedCeilingMaterialsInput = {
+    area: number;
+};
+
+export function calculateSuspendedCeilingMaterials(input: SuspendedCeilingMaterialsInput): MaterialItem[] {
+    const { area } = input;
+    if (area <= 0) return [];
+
+    const wasteFactor = 1.05;
+
+    const consumptionRatesMl = {
+        perimetrales: 0.48,
+        largueros: 0.52,
+        travesanos: 2.7,
+        anguloAjuste: 0.48,
+    };
+    const consumptionRatesUn = {
+        placa: 1.46,
+        tarugos8: 5,
+        tornillos8: 5,
+        tornillosT1mecha: 2,
+        tornillosT1aguja: 2,
+    };
+
+    const perimetralesMlTotal = area * consumptionRatesMl.perimetrales * wasteFactor;
+    const larguerosMlTotal = area * consumptionRatesMl.largueros * wasteFactor;
+    const travesanosMlTotal = area * consumptionRatesMl.travesanos * wasteFactor;
+    const anguloAjusteMlTotal = area * consumptionRatesMl.anguloAjuste * wasteFactor;
+
+    const materialsBase: Omit<MaterialItem, 'quantity' | 'consumptionRate'>[] = [
+        { description: "Perimetrales de 3 mts", unit: "un", category: "Estructura" },
+        { description: "Largueros de 3,66 mts", unit: "un", category: "Estructura" },
+        { description: "Travesaños de 0,60 mts", unit: "un", category: "Estructura" },
+        { description: "Angulo de ajuste (3 mts)", unit: "un", category: "Estructura" },
+        { description: "Placa Nebula de 60x1,20", unit: "un", category: "Placas" },
+        { description: "Tarugos nº 8", unit: "un", category: "Tornillería" },
+        { description: "Tornillos nº 8", unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta mecha", unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta aguja", unit: "un", category: "Tornillería" },
+    ];
+
+    return materialsBase.map(m => {
+        let quantity = 0;
+        let consumptionRate = 0;
+
+        switch (m.description) {
+            case "Perimetrales de 3 mts":
+                quantity = Math.ceil(perimetralesMlTotal / 3);
+                consumptionRate = consumptionRatesMl.perimetrales / 3;
+                break;
+            case "Largueros de 3,66 mts":
+                quantity = Math.ceil(larguerosMlTotal / 3.66);
+                consumptionRate = consumptionRatesMl.largueros / 3.66;
+                break;
+            case "Travesaños de 0,60 mts":
+                quantity = Math.ceil(travesanosMlTotal / 0.60);
+                consumptionRate = consumptionRatesMl.travesanos / 0.60;
+                break;
+            case "Angulo de ajuste (3 mts)":
+                quantity = Math.ceil(anguloAjusteMlTotal / 3);
+                consumptionRate = consumptionRatesMl.anguloAjuste / 3;
+                break;
+            case "Placa Nebula de 60x1,20":
+                quantity = Math.ceil(area * consumptionRatesUn.placa * wasteFactor);
+                consumptionRate = consumptionRatesUn.placa;
+                break;
+            case "Tarugos nº 8":
+                quantity = Math.ceil(area * consumptionRatesUn.tarugos8 * wasteFactor);
+                consumptionRate = consumptionRatesUn.tarugos8;
+                break;
+            case "Tornillos nº 8":
+                quantity = Math.ceil(area * consumptionRatesUn.tornillos8 * wasteFactor);
+                consumptionRate = consumptionRatesUn.tornillos8;
+                break;
+            case "Tornillos T1 punta mecha":
+                quantity = Math.ceil(area * consumptionRatesUn.tornillosT1mecha * wasteFactor);
+                consumptionRate = consumptionRatesUn.tornillosT1mecha;
+                break;
+            case "Tornillos T1 punta aguja":
+                quantity = Math.ceil(area * consumptionRatesUn.tornillosT1aguja * wasteFactor);
+                consumptionRate = consumptionRatesUn.tornillosT1aguja;
+                break;
+        }
+        return { ...m, quantity, consumptionRate };
+    });
+}
 
 // --- DRYWALL ---
 export type DrywallMaterialsInput = {
@@ -76,7 +163,7 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     if (netArea <= 0) return [];
     
     const materials: MaterialItem[] = [];
-    const profileLength = 6;
+    const profileLength = 2.6; // Changed to 2.6m
     const panelLength = 2.4;
     const panelWidth = 1.2;
     const panelArea = panelWidth * panelLength;
@@ -89,8 +176,8 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     const montantesCount = Math.ceil((totalStuds * height) / profileLength);
 
 
-    materials.push({ description: `Soleras 70mm (tira 6m)`, quantity: solerasCount, unit: "un", category: "Estructura" });
-    materials.push({ description: `Montantes 69mm (tira 6m)`, quantity: montantesCount, unit: "un", category: "Estructura" });
+    materials.push({ description: `Soleras 70mm (tira ${profileLength}m)`, quantity: solerasCount, unit: "un", category: "Estructura" });
+    materials.push({ description: `Montantes 69mm (tira ${profileLength}m)`, quantity: montantesCount, unit: "un", category: "Estructura" });
     materials.push({ description: "Fijaciones (Tarugo y Tornillo del 8)", quantity: Math.ceil(length / 0.6 * (isDouble ? 4 : 2)), unit: "un", category: "Estructura" });
     
     if (acousticBands) {
