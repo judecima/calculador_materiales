@@ -15,11 +15,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calculator, Loader2, Ruler, PlusCircle, XCircle } from "lucide-react";
-import type { CalculateSteelFrameMaterialsInput } from "@/ai/flows/calculate-steel-frame-materials";
+import type { SteelFrameMaterialsInput } from "@/lib/calculators";
+import { Checkbox } from "./ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 const openingSchema = z.object({
-    width: z.coerce.number().positive("Debe ser > 0"),
-    height: z.coerce.number().positive("Debe ser > 0"),
+    width: z.coerce.number().positive("Debe ser > 0").default(0.9),
+    height: z.coerce.number().positive("Debe ser > 0").default(2.1),
 });
 
 const formSchema = z.object({
@@ -29,11 +31,13 @@ const formSchema = z.object({
   height: z.coerce
     .number({ invalid_type_error: "Debe ser un número" })
     .positive("Debe ser un número positivo"),
+  insulation: z.boolean().default(false),
+  exteriorFinish: z.enum(['osb', 'osb_eps']),
   openings: z.array(openingSchema).optional(),
 });
 
 type SteelFrameCalculatorFormProps = {
-  onCalculate: (data: CalculateSteelFrameMaterialsInput) => void;
+  onCalculate: (data: SteelFrameMaterialsInput) => void;
   isLoading: boolean;
 };
 
@@ -44,8 +48,10 @@ export function SteelFrameCalculatorForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      length: "",
+      length: undefined,
       height: 2.5,
+      insulation: true,
+      exteriorFinish: 'osb_eps',
       openings: [],
     },
   });
@@ -60,7 +66,7 @@ export function SteelFrameCalculatorForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <Ruler className="text-primary" />
-          Configuración de Steel Frame
+          Configuración de Panel Steel Frame
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -104,6 +110,51 @@ export function SteelFrameCalculatorForm({
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="exteriorFinish"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Acabado Exterior</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccione un acabado" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="osb">Placa OSB</SelectItem>
+                      <SelectItem value="osb_eps">Placa OSB + EPS</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+                control={form.control}
+                name="insulation"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Incluir Aislante Interior (Lana de Vidrio)
+                      </FormLabel>
+                    </div>
+                  </FormItem>
+                )}
+              />
 
             <div>
               <FormLabel>Aberturas (puertas/ventanas)</FormLabel>

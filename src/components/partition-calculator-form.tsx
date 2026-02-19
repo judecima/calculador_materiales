@@ -22,12 +22,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calculator, Loader2, Ruler, PlusCircle, XCircle } from "lucide-react";
-import type { CalculateDrywallMaterialsInput } from "@/ai/flows/calculate-partition-materials";
+import type { DrywallMaterialsInput } from "@/lib/calculators";
 import { Checkbox } from "./ui/checkbox";
 
 const openingSchema = z.object({
-    width: z.coerce.number().positive("Debe ser > 0"),
-    height: z.coerce.number().positive("Debe ser > 0"),
+    width: z.coerce.number().positive("Debe ser > 0").default(0.8),
+    height: z.coerce.number().positive("Debe ser > 0").default(2.0),
 });
 
 const formSchema = z.object({
@@ -41,11 +41,12 @@ const formSchema = z.object({
     required_error: "Seleccione un tipo de tabique",
   }),
   acousticBands: z.boolean().default(false),
+  insulation: z.boolean().default(false),
   openings: z.array(openingSchema).optional(),
 });
 
 type DrywallCalculatorFormProps = {
-  onCalculate: (data: CalculateDrywallMaterialsInput) => void;
+  onCalculate: (data: DrywallMaterialsInput) => void;
   isLoading: boolean;
 };
 
@@ -56,10 +57,11 @@ export function DrywallCalculatorForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      length: "",
+      length: undefined,
       height: 2.5,
       partitionType: "simple",
       acousticBands: false,
+      insulation: false,
       openings: [],
     },
   });
@@ -136,7 +138,7 @@ export function DrywallCalculatorForm({
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="simple">Simple (70mm)</SelectItem>
-                      <SelectItem value="doble">Doble (aislado)</SelectItem>
+                      <SelectItem value="doble">Doble (100mm)</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -158,6 +160,26 @@ export function DrywallCalculatorForm({
                     <div className="space-y-1 leading-none">
                       <FormLabel>
                         Incluir Bandas Acústicas
+                      </FormLabel>
+                    </div>
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="insulation"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Incluir Aislante Térmico/Acústico (Lana de Vidrio)
                       </FormLabel>
                     </div>
                   </FormItem>

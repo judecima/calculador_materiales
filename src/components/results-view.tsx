@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Image from "next/image";
 import {
   Table,
@@ -13,17 +14,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, FileText, PackageCheck } from "lucide-react";
-import type { MaterialItem } from "@/ai/flows/calculate-ceiling-materials";
+import type { MaterialItem } from "@/lib/calculators";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Separator } from "./ui/separator";
 
 type ResultsViewProps = {
   results: MaterialItem[] | null;
   isLoading: boolean;
   error: string | null;
+  activeCalculator: string;
 };
 
 const ResultsSkeleton = () => (
-  <div className="space-y-4">
+  <div className="space-y-4 w-full">
     {[...Array(6)].map((_, i) => (
       <div key={i} className="flex items-center space-x-4">
         <Skeleton className="h-8 w-full" />
@@ -32,8 +35,14 @@ const ResultsSkeleton = () => (
   </div>
 );
 
-const WelcomeView = () => {
-  const placeholderImage = PlaceHolderImages.find(p => p.id === 'ceiling-installation');
+const WelcomeView = ({ activeCalculator }: { activeCalculator: string }) => {
+  const imageIdMap: { [key: string]: string } = {
+    ceiling: "ceiling-installation",
+    drywall: "drywall-installation",
+    steelFrame: "steel-frame-construction",
+  };
+  const placeholderImage = PlaceHolderImages.find(p => p.id === imageIdMap[activeCalculator]);
+  
   return (
     <div className="text-center">
        {placeholderImage && (
@@ -45,6 +54,7 @@ const WelcomeView = () => {
             height={800}
             className="object-cover w-full h-full"
             data-ai-hint={placeholderImage.imageHint}
+            priority
           />
         </div>
       )}
@@ -58,7 +68,20 @@ const WelcomeView = () => {
   );
 };
 
-export function ResultsView({ results, isLoading, error }: ResultsViewProps) {
+export function ResultsView({ results, isLoading, error, activeCalculator }: ResultsViewProps) {
+  
+  const groupedResults = React.useMemo(() => {
+    if (!results) return null;
+    return results.reduce((acc, item) => {
+      const category = item.category || 'Materiales';
+      if (!acc[category]) {
+        acc[category] = [];
+      }
+      acc[category].push(item);
+      return acc;
+    }, {} as Record<string, MaterialItem[]>);
+  }, [results]);
+
   const renderContent = () => {
     if (isLoading) {
       return <ResultsSkeleton />;
@@ -74,7 +97,39 @@ export function ResultsView({ results, isLoading, error }: ResultsViewProps) {
       );
     }
 
-    if (results && results.length > 0) {
+    if (results && results.length > 0 && groupedResults) {
+      const hasCategories = Object.keys(groupedResults).length > 1 || !groupedResults['Materiales'];
+      
+      if (hasCategories) {
+        return (
+           <div className="w-full space-y-6">
+            {Object.entries(groupedResults).map(([category, items]) => (
+              <div key={category}>
+                <h4 className="text-lg font-semibold mb-2">{category}</h4>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Material</TableHead>
+                      <TableHead className="text-right">Cantidad</TableHead>
+                      <TableHead>Unidad</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.map((item, index) => (
+                      <TableRow key={index}>
+                        <TableCell className="font-medium">{item.description}</TableCell>
+                        <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                        <TableCell>{item.unit}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            ))}
+          </div>
+        );
+      }
+
       return (
         <Table>
           <TableHeader>
@@ -88,7 +143,7 @@ export function ResultsView({ results, isLoading, error }: ResultsViewProps) {
             {results.map((item, index) => (
               <TableRow key={index}>
                 <TableCell className="font-medium">{item.description}</TableCell>
-                <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR')}</TableCell>
+                <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                 <TableCell>{item.unit}</TableCell>
               </TableRow>
             ))}
@@ -97,7 +152,7 @@ export function ResultsView({ results, isLoading, error }: ResultsViewProps) {
       );
     }
 
-    return <WelcomeView />;
+    return <WelcomeView activeCalculator={activeCalculator} />;
   };
 
   return (
@@ -108,7 +163,7 @@ export function ResultsView({ results, isLoading, error }: ResultsViewProps) {
           Resumen de Materiales
         </CardTitle>
       </CardHeader>
-      <CardContent className="min-h-[400px] flex items-center justify-center">
+      <CardContent className="min-h-[400px] flex items-center justify-center p-4 md:p-6">
         {renderContent()}
       </CardContent>
     </Card>
