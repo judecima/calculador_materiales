@@ -14,11 +14,10 @@ export type Opening = {
 // --- CIELO RASO ---
 export type CeilingMaterialsInput = {
     area: number;
-    panelType: string;
 };
 
 export function calculateCeilingMaterials(input: CeilingMaterialsInput): MaterialItem[] {
-    const { area, panelType } = input;
+    const { area } = input;
     if (area <= 0) return [];
     
     const wasteFactor = 1.08;
@@ -30,70 +29,29 @@ export function calculateCeilingMaterials(input: CeilingMaterialsInput): Materia
         masillaPasta: 0.5,
         masillaPolvo: 0.6,
         cinta: 2.01,
-        tornillos: 16.5,
-        alambre: 0.695,
+        tarugos8: 5,
+        tornillos8: 5,
+        tornillosT1aguja: 12,
+        tornillosT2aguja: 24,
     };
 
-    const materials: MaterialItem[] = [];
-
-    materials.push({
-        description: "Solera 35mm",
-        consumptionRate: consumptionRates.solera,
-        quantity: area * consumptionRates.solera * wasteFactor,
-        unit: "ml",
-        category: "Estructura",
-    });
-    materials.push({
-        description: "Montante 35mm",
-        consumptionRate: consumptionRates.montante,
-        quantity: area * consumptionRates.montante * wasteFactor,
-        unit: "ml",
-        category: "Estructura",
-    });
-     materials.push({
-        description: "Alambre Galvanizado o Suspensión",
-        consumptionRate: consumptionRates.alambre,
-        quantity: Math.ceil(area * consumptionRates.alambre * wasteFactor),
-        unit: "un",
-        category: "Estructura",
-    });
-    materials.push({
-        description: `Placas ${panelType}`,
-        consumptionRate: consumptionRates.placa,
-        quantity: Math.ceil(area * consumptionRates.placa * wasteFactor),
-        unit: "un",
-        category: "Emplacado",
-    });
-    materials.push({
-        description: "Tornillos (T1, T2, Fijaciones)",
-        consumptionRate: consumptionRates.tornillos,
-        quantity: Math.ceil(area * consumptionRates.tornillos * wasteFactor),
-        unit: "un",
-        category: "Tornillería",
-    });
-    materials.push({
-        description: "Masilla en Pasta",
-        consumptionRate: consumptionRates.masillaPasta,
-        quantity: area * consumptionRates.masillaPasta * wasteFactor,
-        unit: "kg",
-        category: "Masillado",
-    });
-     materials.push({
-        description: "Masilla en Polvo",
-        consumptionRate: consumptionRates.masillaPolvo,
-        quantity: area * consumptionRates.masillaPolvo * wasteFactor,
-        unit: "kg",
-        category: "Masillado",
-    });
-    materials.push({
-        description: "Cinta de Papel para Juntas",
-        consumptionRate: consumptionRates.cinta,
-        quantity: area * consumptionRates.cinta * wasteFactor,
-        unit: "ml",
-        category: "Masillado",
-    });
-
-    return materials.map(m => ({ ...m, quantity: parseFloat(m.quantity.toFixed(2)) }));
+    const materials = [
+        { description: "Solera de 35 mm", consumptionRate: consumptionRates.solera, unit: "ml", category: "Estructura" },
+        { description: "Montante de 35 mm", consumptionRate: consumptionRates.montante, unit: "ml", category: "Estructura" },
+        { description: "Placa de 9,5 mm", consumptionRate: consumptionRates.placa, unit: "un", category: "Emplacado" },
+        { description: "Masilla en pasta x kg", consumptionRate: consumptionRates.masillaPasta, unit: "kg", category: "Masillado" },
+        { description: "Masilla en polvo x kg", consumptionRate: consumptionRates.masillaPolvo, unit: "kg", category: "Masillado" },
+        { description: "Cinta de papel x ml", consumptionRate: consumptionRates.cinta, unit: "ml", category: "Masillado" },
+        { description: "Tarugos nº 8", consumptionRate: consumptionRates.tarugos8, unit: "un", category: "Tornillería" },
+        { description: "Tornillos nº 8", consumptionRate: consumptionRates.tornillos8, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta aguja", consumptionRate: consumptionRates.tornillosT1aguja, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T2 punta aguja", consumptionRate: consumptionRates.tornillosT2aguja, unit: "un", category: "Tornillería" },
+    ];
+    
+    return materials.map(m => ({
+        ...m,
+        quantity: Math.round(area * m.consumptionRate * wasteFactor),
+    }));
 }
 
 

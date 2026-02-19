@@ -11,13 +11,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,10 +21,6 @@ const formSchema = z.object({
   area: z.coerce
     .number({ invalid_type_error: "Debe ser un número" })
     .positive("Debe ser un número positivo"),
-  panelType: z.enum(
-    ["Durlock 12.5mm", "Durlock Antihumedad", "Placas de PVC", "Durlock 9.5mm"], 
-    { required_error: "Seleccione un tipo de panel" }
-  ),
 });
 
 type CeilingCalculatorFormProps = {
@@ -47,7 +36,6 @@ export function CeilingCalculatorForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       area: undefined,
-      panelType: "Durlock 12.5mm",
     },
   });
 
@@ -86,32 +74,6 @@ export function CeilingCalculatorForm({
               )}
             />
             
-            <FormField
-              control={form.control}
-              name="panelType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tipo de Placa</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccione un tipo de panel" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Durlock 9.5mm">Durlock 9.5 mm</SelectItem>
-                      <SelectItem value="Durlock 12.5mm">Durlock 12.5 mm</SelectItem>
-                      <SelectItem value="Durlock Antihumedad">Durlock Antihumedad</SelectItem>
-                      <SelectItem value="Placas de PVC">Placas de PVC</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? (
                 <Loader2 className="animate-spin" />
