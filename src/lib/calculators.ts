@@ -1,11 +1,11 @@
 
 export type MaterialItem = {
     description: string;
-    quantity: number; // Final quantity WITH waste
+    quantity: number; // Final CEILED quantity WITH waste
     unit: string;
     category?: string;
     consumptionRate?: number;
-    quantityWithoutWaste?: number; // Quantity WITHOUT waste
+    quantityWithoutWaste?: number; // Original decimal quantity WITHOUT waste
 };
 
 export type Opening = {
@@ -37,22 +37,27 @@ export type SteelFrameMaterialsInput = {
 
 
 /**
- * Reusable helper to calculate material quantities without rounding.
+ * Reusable helper to calculate material quantities exactly like the Excel formula.
+ * base = area × rate
+ * withWaste = base × wasteFactor
+ * final = CEILING(withWaste)
  * @param area The project area (m²).
  * @param rate The consumption rate of the material per m².
  * @param wasteFactor The waste factor (e.g., 1.08 for 8% waste).
- * @returns An object with quantityWithoutWaste and quantity (with waste) with full decimal precision.
+ * @returns An object with the original decimal `quantityWithoutWaste` and the final `quantity` rounded up.
  */
 function calculateMaterial(area: number, rate: number, wasteFactor: number) {
     const quantityWithoutWaste = area * rate;
-    const quantity = quantityWithoutWaste * wasteFactor;
-    return { quantityWithoutWaste, quantity };
+    const quantityWithWaste = quantityWithoutWaste * wasteFactor;
+    return {
+        quantityWithoutWaste, // This is a decimal
+        quantity: Math.ceil(quantityWithWaste), // This is an integer
+    };
 }
 
 
 /**
  * 1. Calculates materials for "Cielo Raso Junta Tomada".
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateCeilingMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -83,13 +88,12 @@ export function calculateCeilingMaterials(input: AreaInput): MaterialItem[] {
             unit: material.unit,
             category: material.category,
         };
-    }).filter(m => m.quantity > 0 || m.quantityWithoutWaste > 0);
+    }).filter(m => m.quantity > 0 || (m.quantityWithoutWaste && m.quantityWithoutWaste > 0));
 }
 
 
 /**
  * 2. Calculates materials for "Cielo Raso Desmontable 60x60".
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -121,7 +125,6 @@ export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialIt
 
 /**
  * 3. Calculates materials for "Cielo Raso Desmontable 120x60".
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateSuspendedCeiling120x60Materials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -154,7 +157,6 @@ export function calculateSuspendedCeiling120x60Materials(input: AreaInput): Mate
 
 /**
  * 4. Calculates materials for "Revestimiento de 35 mm".
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateRevestimientoMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -187,7 +189,6 @@ export function calculateRevestimientoMaterials(input: AreaInput): MaterialItem[
 
 /**
  * 5. Calculates materials for "Revestimiento con Omega".
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateRevestimientoOmegaMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -218,7 +219,6 @@ export function calculateRevestimientoOmegaMaterials(input: AreaInput): Material
 
 /**
  * 6. Calculates materials for "Tablillas de PVC".
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -249,7 +249,6 @@ export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
 
 /**
  * 7. Calculates materials for Drywall ("Tabique Junta Tomada").
- * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateDrywallMaterials(input: DrywallMaterialsInput): MaterialItem[] {
     const { length, height, openings = [] } = input;
@@ -289,8 +288,6 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
 
 /**
  * 8. Calculates materials for "Steel Frame".
- * This logic is more complex and not based on a simple area*rate formula.
- * It's kept separate and maintained with decimal precision, removing previous rounding.
  */
 export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): MaterialItem[] {
     const { length, height, exteriorFinish, insulation, openings = [] } = input;
@@ -373,7 +370,7 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
             description: m.description,
             unit: m.unit,
             category: m.category,
-            quantity: quantityWithWaste,
+            quantity: Math.ceil(quantityWithWaste),
             quantityWithoutWaste: m.quantityWithoutWaste,
             consumptionRate: m.quantityWithoutWaste / grossArea
         }

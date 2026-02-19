@@ -133,7 +133,7 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
       const baseRow = [
         item.description,
         Math.ceil(item.quantityWithoutWaste ?? 0).toString(),
-        Math.ceil(item.quantity).toString(),
+        item.quantity.toString(),
         item.unit,
       ];
       if (hasConsumptionRate) {
@@ -170,14 +170,14 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             "Consumo x m²": item.consumptionRate,
             "M² del Proyecto": area,
             "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
-            "Total con Desperdicio": Math.ceil(item.quantity),
+            "Total con Desperdicio": item.quantity,
             "Unidad": item.unit,
           };
         }
         return {
           "Material": item.description,
           "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
-          "Total con Desperdicio": Math.ceil(item.quantity),
+          "Total con Desperdicio": item.quantity,
           "Unidad": item.unit,
         };
       });
