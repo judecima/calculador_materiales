@@ -58,7 +58,7 @@ export function calculateCeilingMaterials(input: CeilingMaterialsInput): Materia
             description: m.description,
             consumptionRate: rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
-            quantityWithoutWaste,
+            quantityWithoutWaste: parseFloat(quantityWithoutWaste.toFixed(2)),
             unit: m.unit,
             category: m.category,
         }
@@ -78,14 +78,13 @@ export function calculateSuspendedCeilingMaterials(input: SuspendedCeilingMateri
 
     const materialsData = [
         { description: "Perimetrales de 3 mts", rate: 0.48, unit: "ml", category: "Estructura" },
-        { description: "Largueros de 3,66", rate: 0.52, unit: "ml", category: "Estructura" },
-        { description: "Travesaños de 0,60", rate: 2.7, unit: "ml", category: "Estructura" },
+        { description: "Largueros de 3,66", rate: 0.84, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 1,22", rate: 0.84, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 0,60", rate: 1.68, unit: "ml", category: "Estructura" },
         { description: "Angulo de ajuste", rate: 0.48, unit: "ml", category: "Estructura" },
-        { description: "Placa Nebula de 60x1,20", rate: 1.46, unit: "un", category: "Placas" },
-        { description: "Tarugos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
-        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
-        { description: "Tornillos T1 punta mecha", rate: 2, unit: "un", category: "Fijaciones" },
-        { description: "Tornillos T1 punta aguja", rate: 2, unit: "un", category: "Fijaciones" },
+        { description: "Placa Fissurada 60x60", rate: 2.78, unit: "un", category: "Placas" },
+        { description: "Alambre galvanizado", rate: 0.7, unit: "kg", category: "Fijaciones" },
+        { description: "Fijaciones (Tarugo y Tornillo del 8)", rate: 0.7, unit: "un", category: "Fijaciones" },
     ];
     
     return materialsData.map(m => {
@@ -94,7 +93,7 @@ export function calculateSuspendedCeilingMaterials(input: SuspendedCeilingMateri
             description: m.description,
             consumptionRate: m.rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantityWithoutWaste: parseFloat(quantityWithoutWaste.toFixed(2)),
             unit: m.unit,
             category: m.category
         }
@@ -114,11 +113,14 @@ export function calculateSuspendedCeiling120x60Materials(input: SuspendedCeiling
 
     const materialsData = [
         { description: "Perimetrales de 3 mts", rate: 0.48, unit: "ml", category: "Estructura" },
-        { description: "Largueros de 3,66", rate: 0.84, unit: "ml", category: "Estructura" },
-        { description: "Travesaños de 1,22", rate: 1.68, unit: "ml", category: "Estructura" },
-        { description: "Placa Fissurada 60x120", rate: 1.39, unit: "un", category: "Placas" },
-        { description: "Alambre galvanizado", rate: 0.7, unit: "kg", category: "Fijaciones" },
-        { description: "Fijaciones (Tarugo y Tornillo del 8)", rate: 0.7, unit: "un", category: "Fijaciones" },
+        { description: "Largueros de 3,66", rate: 0.52, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 0,60", rate: 1.4, unit: "ml", category: "Estructura" },
+        { description: "Angulo de ajuste", rate: 0.48, unit: "ml", category: "Estructura" },
+        { description: "Placa Nebula de 60x1,20", rate: 1.46, unit: "un", category: "Placas" },
+        { description: "Tarugos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos T1 punta mecha", rate: 2, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos T1 punta aguja", rate: 2, unit: "un", category: "Fijaciones" },
     ];
     
     return materialsData.map(m => {
@@ -127,7 +129,7 @@ export function calculateSuspendedCeiling120x60Materials(input: SuspendedCeiling
             description: m.description,
             consumptionRate: m.rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantityWithoutWaste: parseFloat(quantityWithoutWaste.toFixed(2)),
             unit: m.unit,
             category: m.category
         }
@@ -174,7 +176,7 @@ export function calculateRevestimientoMaterials(input: RevestimientoMaterialsInp
             description: m.description,
             consumptionRate: rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
-            quantityWithoutWaste,
+            quantityWithoutWaste: parseFloat(quantityWithoutWaste.toFixed(2)),
             unit: m.unit,
             category: m.category,
         }
@@ -194,26 +196,22 @@ export function calculateRevestimientoOmegaMaterials(input: RevestimientoOmegaMa
     const wasteFactor = 1.05;
 
     const consumptionRates = {
-        perfilOmega: 0.88,
-        placa: 0.39,
-        masillaPasta: 0.5,
-        masillaPolvo: 0.6,
-        cinta: 2.01,
-        tarugos8: 9,
-        tornillos8: 9,
-        tornillosT1: 3,
-        tornillosT2: 24,
+        perfilOmega: 2.08,
+        placa: 0.36,
+        masillaPasta: 0.9,
+        cinta: 1.7,
+        tarugos8: 5,
+        tornillos8: 5,
+        tornillosT2: 15,
     };
 
     const materials = [
         { key: 'perfilOmega', description: "Perfil Omega", unit: "ml", category: "Estructura" },
         { key: 'placa', description: "Placa de 12,5 mm", unit: "un", category: "Emplacado" },
-        { key: 'masillaPasta', description: "Masilla en pasta x kg", unit: "kg", category: "Masillado" },
-        { key: 'masillaPolvo', description: "Masilla en polvo x kg", unit: "kg", category: "Masillado" },
+        { key: 'masillaPasta', description: "Masilla x kg", unit: "kg", category: "Masillado" },
         { key: 'cinta', description: "Cinta de papel x ml", unit: "ml", category: "Masillado" },
         { key: 'tarugos8', description: "Tarugos nº 8", unit: "un", category: "Tornillería" },
         { key: 'tornillos8', description: "Tornillos nº 8", unit: "un", category: "Tornillería" },
-        { key: 'tornillosT1', description: "Tornillos T1 punta aguja", unit: "un", category: "Tornillería" },
         { key: 'tornillosT2', description: "Tornillos T2 punta aguja", unit: "un", category: "Tornillería" },
     ];
     
@@ -224,7 +222,7 @@ export function calculateRevestimientoOmegaMaterials(input: RevestimientoOmegaMa
             description: m.description,
             consumptionRate: rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
-            quantityWithoutWaste,
+            quantityWithoutWaste: parseFloat(quantityWithoutWaste.toFixed(2)),
             unit: m.unit,
             category: m.category,
         }
@@ -243,27 +241,25 @@ export function calculatePvcSlatsMaterials(input: PvcSlatsMaterialsInput): Mater
     const wasteFactor = 1.02;
 
     const consumptionRates = {
-        solera35: 0.715,
-        montante34: 0.89,
+        solera: 0.715,
+        montante: 0.89,
         machPvc: 1.78,
         bordeJ: 0.22,
         tarugo8: 2.97,
         tornillo8: 2.97,
         t1Mecha: 2.97,
         t1Aguja: 20.05,
-        t2Aguja: 3.71,
     };
 
     const materials = [
-        { key: 'solera35', description: "Solera 35 mm", unit: "perfil", category: "Estructura" },
-        { key: 'montante34', description: "Montante 34 mm", unit: "perfil", category: "Estructura" },
-        { key: 'machPvc', description: "Mach PVC 14 mm 20*200*3,00 Mts", unit: "placa", category: "Emplacado" },
-        { key: 'bordeJ', description: 'Borde "J"', unit: "ml", category: "Estructura" },
-        { key: 'tarugo8', description: "Tarugo 8 mm", unit: "unidad", category: "Tornillería" },
-        { key: 'tornillo8', description: "Tornillo 8 mm", unit: "unidad", category: "Tornillería" },
-        { key: 't1Mecha', description: "Tornillo T1 punta mecha", unit: "unidad", category: "Tornillería" },
-        { key: 't1Aguja', description: "Tornillo T1 punta aguja", unit: "unidad", category: "Tornillería" },
-        { key: 't2Aguja', description: "Tornillo T2 punta aguja", unit: "unidad", category: "Tornillería" },
+        { key: 'solera', description: "Solera 35 mm", unit: "un", category: "Estructura" },
+        { key: 'montante', description: "Montante 34 mm", unit: "un", category: "Estructura" },
+        { key: 'machPvc', description: "Mach PVC 14 mm 20*200*3,00 Mts", unit: "un", category: "Emplacado" },
+        { key: 'bordeJ', description: 'Borde "J"', unit: "un", category: "Estructura" },
+        { key: 'tarugo8', description: "Tarugo 8 mm", unit: "un", category: "Tornillería" },
+        { key: 'tornillo8', description: "Tornillo 8 mm", unit: "un", category: "Tornillería" },
+        { key: 't1Mecha', description: "Tornillo T1 punta mecha", unit: "un", category: "Tornillería" },
+        { key: 't1Aguja', description: "Tornillo T1 punta aguja", unit: "un", category: "Tornillería" },
     ];
     
     return materials.map(m => {
@@ -273,7 +269,7 @@ export function calculatePvcSlatsMaterials(input: PvcSlatsMaterialsInput): Mater
             description: m.description,
             consumptionRate: rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
-            quantityWithoutWaste,
+            quantityWithoutWaste: parseFloat(quantityWithoutWaste.toFixed(2)),
             unit: m.unit,
             category: m.category,
         }
