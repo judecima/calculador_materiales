@@ -22,7 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calculator, Loader2, Ruler, PlusCircle, XCircle } from "lucide-react";
-import type { CalculatePartitionMaterialsInput } from "@/ai/flows/calculate-partition-materials";
+import type { CalculateDrywallMaterialsInput } from "@/ai/flows/calculate-partition-materials";
+import { Checkbox } from "./ui/checkbox";
 
 const openingSchema = z.object({
     width: z.coerce.number().positive("Debe ser > 0"),
@@ -39,24 +40,26 @@ const formSchema = z.object({
   partitionType: z.enum(["simple", "doble"], {
     required_error: "Seleccione un tipo de tabique",
   }),
+  acousticBands: z.boolean().default(false),
   openings: z.array(openingSchema).optional(),
 });
 
-type PartitionCalculatorFormProps = {
-  onCalculate: (data: CalculatePartitionMaterialsInput) => void;
+type DrywallCalculatorFormProps = {
+  onCalculate: (data: CalculateDrywallMaterialsInput) => void;
   isLoading: boolean;
 };
 
-export function PartitionCalculatorForm({
+export function DrywallCalculatorForm({
   onCalculate,
   isLoading,
-}: PartitionCalculatorFormProps) {
+}: DrywallCalculatorFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      length: undefined,
+      length: "",
       height: 2.5,
       partitionType: "simple",
+      acousticBands: false,
       openings: [],
     },
   });
@@ -71,7 +74,7 @@ export function PartitionCalculatorForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <Ruler className="text-primary" />
-          Configuración del Tabique
+          Configuración de Drywall
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -140,6 +143,26 @@ export function PartitionCalculatorForm({
                 </FormItem>
               )}
             />
+
+             <FormField
+                control={form.control}
+                name="acousticBands"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Incluir Bandas Acústicas
+                      </FormLabel>
+                    </div>
+                  </FormItem>
+                )}
+              />
 
             <div>
               <FormLabel>Aberturas (puertas/ventanas)</FormLabel>

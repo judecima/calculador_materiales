@@ -51,8 +51,8 @@ export function CeilingCalculatorForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      width: undefined,
-      length: undefined,
+      width: "",
+      length: "",
       height: 2.5,
       panelType: "12.5mm",
     },
