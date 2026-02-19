@@ -19,6 +19,7 @@ export function CalculatorView() {
   const [results, setResults] = useState<MaterialItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [area, setArea] = useState<number | null>(null);
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("ceiling");
 
@@ -30,6 +31,7 @@ export function CalculatorView() {
     setIsLoading(true);
     setError(null);
     setResults(null);
+    setArea(null);
     setActiveTab(type);
 
     // Simulate calculation time
@@ -38,10 +40,13 @@ export function CalculatorView() {
             let materials: MaterialItem[] = [];
             if (type === 'ceiling') {
                 materials = calculateCeilingMaterials(data);
+                setArea(data.area);
             } else if (type === 'drywall') {
                 materials = calculateDrywallMaterials(data);
+                setArea(data.length * data.height);
             } else if (type === 'steelFrame') {
                 materials = calculateSteelFrameMaterials(data);
+                 setArea(data.length * data.height);
             }
             setResults(materials);
         } catch (e: any) {
@@ -63,6 +68,7 @@ export function CalculatorView() {
     setActiveTab(value);
     setResults(null);
     setError(null);
+    setArea(null);
   }
 
   return (
@@ -92,6 +98,7 @@ export function CalculatorView() {
             isLoading={isLoading}
             error={error}
             activeCalculator={activeTab}
+            area={area}
           />
         </div>
       </div>

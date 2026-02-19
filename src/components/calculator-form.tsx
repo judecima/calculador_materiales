@@ -23,19 +23,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calculator, Loader2, Ruler } from "lucide-react";
 import type { CeilingMaterialsInput } from "@/lib/calculators";
-import { Checkbox } from "./ui/checkbox";
 
 const formSchema = z.object({
-  width: z.coerce
+  area: z.coerce
     .number({ invalid_type_error: "Debe ser un número" })
     .positive("Debe ser un número positivo"),
-  length: z.coerce
-    .number({ invalid_type_error: "Debe ser un número" })
-    .positive("Debe ser un número positivo"),
-  panelType: z.enum(["12.5mm", "15mm", "otros"], {
-    required_error: "Seleccione un tipo de panel",
-  }),
-  insulation: z.boolean().default(false),
+  panelType: z.enum(
+    ["Durlock 12.5mm", "Durlock Antihumedad", "Placas de PVC", "Durlock 9.5mm"], 
+    { required_error: "Seleccione un tipo de panel" }
+  ),
 });
 
 type CeilingCalculatorFormProps = {
@@ -50,10 +46,8 @@ export function CeilingCalculatorForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      width: undefined,
-      length: undefined,
-      panelType: "12.5mm",
-      insulation: false,
+      area: undefined,
+      panelType: "Durlock 12.5mm",
     },
   });
 
@@ -72,53 +66,32 @@ export function CeilingCalculatorForm({
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="width"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Ancho (m)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Ej: 3.5"
-                        {...field}
-                        value={field.value ?? ""}
-                        step="0.01"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="length"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Largo (m)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Ej: 4.2"
-                        {...field}
-                        value={field.value ?? ""}
-                        step="0.01"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="area"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Superficie (m²)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Ej: 20"
+                      {...field}
+                      value={field.value ?? ""}
+                      step="0.01"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             
             <FormField
               control={form.control}
               name="panelType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tipo de Placa de Yeso</FormLabel>
+                  <FormLabel>Tipo de Placa</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -129,34 +102,16 @@ export function CeilingCalculatorForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="12.5mm">Estándar (12.5 mm)</SelectItem>
-                      <SelectItem value="15mm">Resistente al Fuego (15 mm)</SelectItem>
-                      <SelectItem value="otros">Resistente a la Humedad (12.5 mm)</SelectItem>
+                      <SelectItem value="Durlock 9.5mm">Durlock 9.5 mm</SelectItem>
+                      <SelectItem value="Durlock 12.5mm">Durlock 12.5 mm</SelectItem>
+                      <SelectItem value="Durlock Antihumedad">Durlock Antihumedad</SelectItem>
+                      <SelectItem value="Placas de PVC">Placas de PVC</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
-             <FormField
-                control={form.control}
-                name="insulation"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel>
-                        Incluir Aislante Térmico/Acústico (Lana de Vidrio)
-                      </FormLabel>
-                    </div>
-                  </FormItem>
-                )}
-              />
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? (
                 <Loader2 className="animate-spin" />

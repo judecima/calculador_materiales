@@ -17,26 +17,20 @@ import { AlertCircle, Download, FileText, PackageCheck } from "lucide-react";
 import type { MaterialItem } from "@/lib/calculators";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Button } from "./ui/button";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
+import * as XLSX from "xlsx";
 
-// Augment jsPDF for jspdf-autotable plugin
-declare module 'jspdf' {
-  interface jsPDF {
-    autoTable: (options: any) => jsPDF;
-  }
-}
 
 type ResultsViewProps = {
   results: MaterialItem[] | null;
   isLoading: boolean;
   error: string | null;
   activeCalculator: string;
+  area: number | null;
 };
 
 const ResultsSkeleton = () => (
   <div className="space-y-4 w-full">
-    {[...Array(6)].map((_, i) => (
+    {[...Array(8)].map((_, i) => (
       <div key={i} className="flex items-center space-x-4">
         <Skeleton className="h-8 w-full" />
       </div>
@@ -52,7 +46,7 @@ const WelcomeView = ({ activeCalculator }: { activeCalculator: string }) => {
        {placeholderImage && (
         <div className="mb-6 overflow-hidden rounded-lg aspect-video">
           <Image
-            src={placeholderImage.imageUrl}
+            src="/images/fondo.jpg"
             alt={placeholderImage.description}
             width={1200}
             height={800}
@@ -72,70 +66,31 @@ const WelcomeView = ({ activeCalculator }: { activeCalculator: string }) => {
   );
 };
 
-export function ResultsView({ results, isLoading, error, activeCalculator }: ResultsViewProps) {
+export function ResultsView({ results, isLoading, error, activeCalculator, area }: ResultsViewProps) {
   
-  const groupedResults = React.useMemo(() => {
-    if (!results) return null;
-    return results.reduce((acc, item) => {
-      const category = item.category || 'Materiales';
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-      acc[category].push(item);
-      return acc;
-    }, {} as Record<string, MaterialItem[]>);
-  }, [results]);
+  const handleExportExcel = () => {
+    if (!results || area === null || activeCalculator !== 'ceiling') return;
 
-  const handleExportPDF = () => {
-    if (!results || !groupedResults) return;
+    const data = results.map(item => ({
+        'Material': item.description,
+        'Consumo x m²': item.consumptionRate,
+        'M² del Proyecto': area,
+        'Total con Desperdicio': item.quantity,
+        'Unidad': item.unit,
+    }));
 
-    const doc = new jsPDF();
-    const today = new Date();
-    const dateStr = today.toLocaleDateString('es-AR');
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Materiales");
     
-    const calcTypeMap: { [key: string]: string } = {
-        ceiling: "Cielo Raso",
-        drywall: "Drywall",
-        steelFrame: "Steel Frame"
-    }
-    const calcType = calcTypeMap[activeCalculator] || 'N/A';
-
-    // Header
-    doc.setFontSize(20);
-    doc.text("Calculo estimado de materiales", 14, 22);
-    doc.setFontSize(12);
-    doc.text(`Tipo de cálculo: ${calcType}`, 14, 30);
-    doc.setFontSize(10);
-    doc.text(`Fecha: ${dateStr}`, 14, 36);
-
-    let finalY = 45;
-
-    // Use autoTable for each category
-    Object.entries(groupedResults).forEach(([category, items]) => {
-        doc.setFontSize(12);
-        doc.setFont('helvetica', 'bold');
-        doc.text(category, 14, finalY);
-        finalY += 7;
-
-        const tableBody = items.map(item => [
-            item.description,
-            item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-            item.unit
-        ]);
-
-        doc.autoTable({
-            startY: finalY,
-            head: [['Material', 'Cantidad', 'Unidad']],
-            body: tableBody,
-            theme: 'striped',
-            headStyles: { fillColor: [44, 62, 80] },
-        });
-
-        finalY = (doc as any).lastAutoTable.finalY + 15;
-    });
-
-    // Save the PDF
-    doc.save(`Calculo_Materiales_${calcType}_${dateStr.replace(/\//g, '-')}.pdf`);
+    // Adjust column widths
+    const cols = Object.keys(data[0]);
+    const colWidths = cols.map(col => ({
+        wch: Math.max(...data.map(row => row[col]?.toString().length ?? 10), col.length)
+    }));
+    worksheet["!cols"] = colWidths;
+    
+    XLSX.writeFile(workbook, `Calculo_Materiales_Cielo_Raso.xlsx`);
   };
 
   const renderContent = () => {
@@ -153,63 +108,61 @@ export function ResultsView({ results, isLoading, error, activeCalculator }: Res
       );
     }
 
-    if (results && results.length > 0 && groupedResults) {
-      const hasCategories = Object.keys(groupedResults).length > 1 || !groupedResults['Materiales'];
-      
-      if (hasCategories) {
-        return (
-           <div className="w-full space-y-6">
-            {Object.entries(groupedResults).map(([category, items]) => (
-              <div key={category}>
-                <h4 className="text-lg font-semibold mb-2">{category}</h4>
+    const isNewFormat = activeCalculator === 'ceiling' && results && results.length > 0 && results[0].consumptionRate !== undefined;
+
+    if (results && results.length > 0) {
+        if (isNewFormat && area) {
+             return (
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Material</TableHead>
-                      <TableHead className="text-right">Cantidad</TableHead>
+                      <TableHead className="text-right">Consumo x m²</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
                       <TableHead>Unidad</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {items.map((item, index) => (
+                    {results.map((item, index) => (
                       <TableRow key={index}>
                         <TableCell className="font-medium">{item.description}</TableCell>
+                        <TableCell className="text-right font-mono">{item.consumptionRate?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                         <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                         <TableCell>{item.unit}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-              </div>
-            ))}
-          </div>
-        );
-      }
+            );
+        }
 
-      return (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Material</TableHead>
-              <TableHead className="text-right">Cantidad</TableHead>
-              <TableHead>Unidad</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {results.map((item, index) => (
-              <TableRow key={index}>
-                <TableCell className="font-medium">{item.description}</TableCell>
-                <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-                <TableCell>{item.unit}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      );
+        // Fallback for old calculators
+        return (
+            <Table>
+            <TableHeader>
+                <TableRow>
+                <TableHead>Material</TableHead>
+                <TableHead className="text-right">Cantidad</TableHead>
+                <TableHead>Unidad</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {results.map((item, index) => (
+                <TableRow key={index}>
+                    <TableCell className="font-medium">{item.description}</TableCell>
+                    <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                    <TableCell>{item.unit}</TableCell>
+                </TableRow>
+                ))}
+            </TableBody>
+            </Table>
+        );
     }
 
     return <WelcomeView activeCalculator={activeCalculator} />;
   };
+
+  const showExportButton = activeCalculator === 'ceiling' && results && results.length > 0;
 
   return (
     <Card className="h-full shadow-lg flex flex-col">
@@ -222,11 +175,11 @@ export function ResultsView({ results, isLoading, error, activeCalculator }: Res
       <CardContent className="min-h-[400px] flex-1 flex items-center justify-center p-4 md:p-6">
         {renderContent()}
       </CardContent>
-       {results && results.length > 0 && (
+       {showExportButton && (
         <CardFooter className="p-4 md:p-6 pt-0">
-            <Button onClick={handleExportPDF} className="w-full">
+            <Button onClick={handleExportExcel} className="w-full">
                 <Download className="mr-2 h-4 w-4" />
-                Exportar a PDF
+                Exportar a Excel
             </Button>
         </CardFooter>
       )}
