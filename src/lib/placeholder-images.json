@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "ceiling-installation",
+      "description": "A modern room with a complex suspended ceiling being installed.",
+      "imageUrl": "https://images.unsplash.com/photo-1750071021956-aab36f67f651?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2VpbGluZyUyMGluc3RhbGxhdGlvbnxlbnwwfHx8fDE3NzE1MTQ4MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ceiling installation"
+    }
+  ]
 }
