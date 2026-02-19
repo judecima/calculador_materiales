@@ -10,13 +10,22 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, FileText, PackageCheck } from "lucide-react";
+import { AlertCircle, Download, FileText, PackageCheck } from "lucide-react";
 import type { MaterialItem } from "@/lib/calculators";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Separator } from "./ui/separator";
+import { Button } from "./ui/button";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+
+// Augment jsPDF for jspdf-autotable plugin
+declare module 'jspdf' {
+  interface jsPDF {
+    autoTable: (options: any) => jsPDF;
+  }
+}
 
 type ResultsViewProps = {
   results: MaterialItem[] | null;
@@ -81,6 +90,58 @@ export function ResultsView({ results, isLoading, error, activeCalculator }: Res
       return acc;
     }, {} as Record<string, MaterialItem[]>);
   }, [results]);
+
+  const handleExportPDF = () => {
+    if (!results || !groupedResults) return;
+
+    const doc = new jsPDF();
+    const today = new Date();
+    const dateStr = today.toLocaleDateString('es-AR');
+    
+    const calcTypeMap: { [key: string]: string } = {
+        ceiling: "Cielo Raso",
+        drywall: "Drywall",
+        steelFrame: "Steel Frame"
+    }
+    const calcType = calcTypeMap[activeCalculator] || 'N/A';
+
+    // Header
+    doc.setFontSize(20);
+    doc.text("Calculo estimado de materiales", 14, 22);
+    doc.setFontSize(12);
+    doc.text(`Tipo de cálculo: ${calcType}`, 14, 30);
+    doc.setFontSize(10);
+    doc.text(`Fecha: ${dateStr}`, 14, 36);
+
+    let finalY = 45;
+
+    // Use autoTable for each category
+    Object.entries(groupedResults).forEach(([category, items]) => {
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.text(category, 14, finalY);
+        finalY += 7;
+
+        const tableBody = items.map(item => [
+            item.description,
+            item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            item.unit
+        ]);
+
+        doc.autoTable({
+            startY: finalY,
+            head: [['Material', 'Cantidad', 'Unidad']],
+            body: tableBody,
+            theme: 'striped',
+            headStyles: { fillColor: [44, 62, 80] },
+        });
+
+        finalY = (doc as any).lastAutoTable.finalY + 15;
+    });
+
+    // Save the PDF
+    doc.save(`Calculo_Materiales_${calcType}_${dateStr.replace(/\//g, '-')}.pdf`);
+  };
 
   const renderContent = () => {
     if (isLoading) {
@@ -156,16 +217,24 @@ export function ResultsView({ results, isLoading, error, activeCalculator }: Res
   };
 
   return (
-    <Card className="h-full shadow-lg">
+    <Card className="h-full shadow-lg flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <PackageCheck className="text-primary" />
           Resumen de Materiales
         </CardTitle>
       </CardHeader>
-      <CardContent className="min-h-[400px] flex items-center justify-center p-4 md:p-6">
+      <CardContent className="min-h-[400px] flex-1 flex items-center justify-center p-4 md:p-6">
         {renderContent()}
       </CardContent>
+       {results && results.length > 0 && (
+        <CardFooter className="p-4 md:p-6 pt-0">
+            <Button onClick={handleExportPDF} className="w-full">
+                <Download className="mr-2 h-4 w-4" />
+                Exportar a PDF
+            </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }
