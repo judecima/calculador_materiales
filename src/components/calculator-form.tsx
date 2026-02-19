@@ -84,6 +84,7 @@ export function CeilingCalculatorForm({
                         type="number"
                         placeholder="Ej: 3.5"
                         {...field}
+                        value={field.value ?? ""}
                         step="0.01"
                       />
                     </FormControl>
@@ -102,6 +103,7 @@ export function CeilingCalculatorForm({
                         type="number"
                         placeholder="Ej: 4.2"
                         {...field}
+                        value={field.value ?? ""}
                         step="0.01"
                       />
                     </FormControl>

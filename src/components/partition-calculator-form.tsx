@@ -94,6 +94,7 @@ export function DrywallCalculatorForm({
                         type="number"
                         placeholder="Ej: 5.0"
                         {...field}
+                        value={field.value ?? ""}
                         step="0.01"
                       />
                     </FormControl>

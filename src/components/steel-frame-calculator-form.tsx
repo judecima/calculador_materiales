@@ -84,6 +84,7 @@ export function SteelFrameCalculatorForm({
                         type="number"
                         placeholder="Ej: 8.0"
                         {...field}
+                        value={field.value ?? ""}
                         step="0.01"
                       />
                     </FormControl>
