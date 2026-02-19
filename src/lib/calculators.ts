@@ -19,7 +19,7 @@ type AreaInput = {
 
 // Generic calculator for area-based calculations
 function generateAreaBasedCalculator(
-    materialsData: { description: string; rate: number; unit: string; category: string; }[],
+    materialsData: { description: string; rate: number; unit: string; category: string; waste?: number }[],
     wasteFactor: number
 ) {
     return function(input: AreaInput): MaterialItem[] {
@@ -28,10 +28,11 @@ function generateAreaBasedCalculator(
 
         return materialsData.map(material => {
             const quantityWithoutWaste = area * material.rate;
+            const finalWasteFactor = material.waste ?? wasteFactor;
             return {
                 description: material.description,
                 consumptionRate: material.rate,
-                quantity: quantityWithoutWaste * wasteFactor,
+                quantity: quantityWithoutWaste * finalWasteFactor,
                 quantityWithoutWaste: quantityWithoutWaste,
                 unit: material.unit,
                 category: material.category,
@@ -44,26 +45,43 @@ function generateAreaBasedCalculator(
 // --- CONFIGURATIONS FOR EACH AREA-BASED CALCULATOR ---
 
 // 1. Cielo Raso Junta Tomada
-const ceilingMaterialsData = [
-    { description: "Solera de 35 mm", rate: 0.55, unit: "ml", category: "Estructura" },
-    { description: "Montante de 35 mm", rate: 1.34, unit: "ml", category: "Estructura" },
-    { description: "Placa de 9,5 mm", rate: 0.36, unit: "un", category: "Emplacado" },
-    { description: "Masilla en pasta x kg", rate: 0.9, unit: "kg", category: "Masillado" },
-    { description: "Cinta de papel x ml", rate: 1.6, unit: "ml", category: "Masillado" },
-    { description: "Tarugos nº 8", rate: 5, unit: "un", category: "Tornillería" },
-    { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Tornillería" },
-    { description: "Tornillos T1 punta aguja", rate: 12, unit: "un", category: "Tornillería" },
-    { description: "Tornillos T2 punta aguja", rate: 24, unit: "un", category: "Tornillería" },
-];
 export type CeilingMaterialsInput = AreaInput;
-export const calculateCeilingMaterials = generateAreaBasedCalculator(ceilingMaterialsData, 1.08);
+export function calculateCeilingMaterials(input: CeilingMaterialsInput): MaterialItem[] {
+    const { area } = input;
+    if (area <= 0) return [];
+
+    const wasteFactor = 1.08;
+    const materials = [
+        { description: "Solera de 35 mm", rate: 0.55, unit: "ml", category: "Estructura" },
+        { description: "Montante de 35 mm", rate: 1.34, unit: "ml", category: "Estructura" },
+        { description: "Placa de 9,5 mm", rate: 0.36, unit: "un", category: "Emplacado" },
+        { description: "Masilla en pasta x kg", rate: 0.5, unit: "kg", category: "Masillado" },
+        { description: "Masilla en polvo x kg", rate: 0.6, unit: "kg", category: "Masillado" },
+        { description: "Cinta de papel x ml", rate: 2.01, unit: "ml", category: "Masillado" },
+        { description: "Tarugos nº 8", rate: 5, unit: "un", category: "Tornillería" },
+        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta aguja", rate: 12, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T2 punta aguja", rate: 24, unit: "un", category: "Tornillería" },
+    ];
+
+    return materials.map(material => {
+        const quantityWithoutWaste = area * material.rate;
+        return {
+            ...material,
+            quantity: quantityWithoutWaste * wasteFactor,
+            quantityWithoutWaste,
+            consumptionRate: material.rate,
+        };
+    });
+}
+
 
 // 2. Cielo Raso Desmontable 60x60
 const suspendedCeiling60x60Data = [
     { description: "Perimetrales de 3 mts", rate: 0.6, unit: "ml", category: "Estructura" },
     { description: "Largueros de 3,66", rate: 0.84, unit: "ml", category: "Estructura" },
-    { description: "Travesaños de 1,22", rate: 0, unit: "ml", category: "Estructura" },
-    { description: "Travesaños de 0,61", rate: 1.68, unit: "ml", category: "Estructura" },
+    { description: "Travesaños de 1,22", rate: 1.68, unit: "ml", category: "Estructura" },
+    { description: "Travesaños de 0,61", rate: 0.84, unit: "ml", category: "Estructura" },
     { description: "Angulo de ajuste", rate: 0.6, unit: "ml", category: "Estructura" },
     { description: "Placa Desmontable 60x60", rate: 2.78, unit: "un", category: "Placas" },
     { description: "Alambre galvanizado", rate: 0.6, unit: "kg", category: "Fijaciones" },
@@ -76,8 +94,8 @@ export const calculateSuspendedCeilingMaterials = generateAreaBasedCalculator(su
 const suspendedCeiling120x60Data = [
     { description: "Perimetrales de 3 mts", rate: 0.6, unit: "ml", category: "Estructura" },
     { description: "Largueros de 3,66", rate: 0.84, unit: "ml", category: "Estructura" },
-    { description: "Travesaños de 1,22", rate: 1.68, unit: "ml", category: "Estructura" },
-    { description: "Travesaños de 0,61", rate: 0, unit: "ml", category: "Estructura" },
+    { description: "Travesaños de 1,22", rate: 0.84, unit: "ml", category: "Estructura" },
+    { description: "Travesaños de 0,61", rate: 1.68, unit: "ml", category: "Estructura" },
     { description: "Angulo de ajuste", rate: 0.6, unit: "ml", category: "Estructura" },
     { description: "Placa Desmontable 120x60", rate: 1.39, unit: "un", category: "Placas" },
     { description: "Alambre galvanizado", rate: 0.6, unit: "kg", category: "Fijaciones" },
@@ -109,7 +127,6 @@ const revestimientoOmegaData = [
     { description: "Cinta de papel x ml", rate: 1.6, unit: "ml", category: "Masillado" },
     { description: "Tarugos nº 8", rate: 6.3, unit: "un", category: "Tornillería" },
     { description: "Tornillos nº 8", rate: 6.3, unit: "un", category: "Tornillería" },
-    { description: "Tornillos T1 punta aguja", rate: 0, unit: "un", category: "Tornillería" },
     { description: "Tornillos T2 punta aguja", rate: 15, unit: "un", category: "Tornillería" },
 ];
 export type RevestimientoOmegaMaterialsInput = AreaInput;
@@ -204,7 +221,7 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     const masillaQty = (jointLength * 1) / 32;
     calculatedQuantities.push({ description: "Masilla para Juntas (balde 32kg)", quantity: masillaQty, unit: "un", category: "Masillado", quantityWithoutWaste: masillaQty });
     
-    return calculatedQuantities.map(m => ({ ...m, quantity: m.quantity * wasteFactor })).filter(m => m.quantity > 0);
+    return calculatedQuantities.map(m => ({ ...m, quantity: m.quantity * wasteFactor, consumptionRate: m.quantity / grossArea })).filter(m => m.quantity > 0);
 }
 
 
@@ -292,5 +309,5 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
     const masillaQty = (netArea * 1.7) / 32;
     calculatedQuantities.push({ description: "Masilla para Juntas (balde 32kg)", quantity: masillaQty, unit: "un", category: "Aislación y Capa Interior", quantityWithoutWaste: masillaQty });
 
-    return calculatedQuantities.map(m => ({ ...m, quantity: m.quantity * wasteFactor })).filter(m => m.quantity > 0);
+    return calculatedQuantities.map(m => ({ ...m, quantity: m.quantity * wasteFactor, consumptionRate: m.quantity / grossArea })).filter(m => m.quantity > 0);
 }
