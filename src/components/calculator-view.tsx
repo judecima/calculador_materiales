@@ -121,48 +121,43 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
 
   const handleExport = (format: "excel" | "pdf") => {
     if (!results || area === null || lastCalculatedType === null) return;
-
+  
     const calculatorName = getCalculatorName(lastCalculatedType);
-    const hasConsumptionRate =
-      (lastCalculatedType === "ceiling" || lastCalculatedType === "suspendedCeiling" || lastCalculatedType === "suspendedCeiling120x60" || lastCalculatedType === "revestimiento" || lastCalculatedType === "revestimientoOmega" || lastCalculatedType === "pvcSlats") &&
-      results[0]?.consumptionRate !== undefined;
-
+    const hasConsumptionRate = results[0]?.consumptionRate !== undefined;
+  
     const head = hasConsumptionRate
-      ? [["Material", "Consumo x m²", "Total con Desperdicio", "Unidad"]]
-      : [["Material", "Cantidad", "Unidad"]];
-
+      ? [["Material", "Consumo x m²", "Cantidad sin Desperdicio", "Total con Desperdicio", "Unidad"]]
+      : [["Material", "Cantidad sin Desperdicio", "Total con Desperdicio", "Unidad"]];
+  
     const body = results.map((item) => {
-      if (hasConsumptionRate) {
-        return [
-          item.description,
-          item.consumptionRate?.toLocaleString("es-AR", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 3,
-          }) ?? "-",
-          item.quantity.toLocaleString("es-AR", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }),
-          item.unit,
-        ];
-      }
-      return [
+      const baseRow = [
         item.description,
+        item.quantityWithoutWaste?.toLocaleString("es-AR", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }) ?? "-",
         item.quantity.toLocaleString("es-AR", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }),
         item.unit,
       ];
+      if (hasConsumptionRate) {
+        baseRow.splice(1, 0, item.consumptionRate?.toLocaleString("es-AR", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 3,
+        }) ?? "-");
+      }
+      return baseRow;
     });
-
+  
     if (format === "pdf") {
       const doc = new jsPDF();
       doc.setFontSize(18);
       doc.text(`Resumen de Materiales - ${calculatorName}`, 14, 22);
       doc.setFontSize(11);
       doc.text(`Superficie del Proyecto: ${area.toFixed(2)} m²`, 14, 30);
-
+  
       autoTable(doc, {
         startY: 35,
         head: head,
@@ -170,46 +165,49 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         theme: "grid",
         headStyles: { fillColor: [255, 0, 0] },
       });
-
+  
       doc.save(`Calculo_Materiales_${calculatorName.replace(/ /g, "_")}.pdf`);
     } else {
       // Excel
       const data = results.map((item) => {
         if (hasConsumptionRate) {
           return {
-            Material: item.description,
+            "Material": item.description,
             "Consumo x m²": item.consumptionRate,
             "M² del Proyecto": area,
+            "Cantidad sin Desperdicio": item.quantityWithoutWaste,
             "Total con Desperdicio": item.quantity,
-            Unidad: item.unit,
+            "Unidad": item.unit,
           };
         }
         return {
-          Material: item.description,
-          Cantidad: item.quantity,
-          Unidad: item.unit,
+          "Material": item.description,
+          "Cantidad sin Desperdicio": item.quantityWithoutWaste,
+          "Total con Desperdicio": item.quantity,
+          "Unidad": item.unit,
         };
       });
-
+  
       const worksheet = XLSX.utils.json_to_sheet(data);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Materiales");
-
+  
       const cols = Object.keys(data[0]);
       const colWidths = cols.map((col) => ({
         wch: Math.max(
-          ...data.map((row) => row[col]?.toString().length ?? 10),
+          ...data.map((row) => (row as any)[col]?.toString().length ?? 10),
           col.length
         ),
       }));
       worksheet["!cols"] = colWidths;
-
+  
       XLSX.writeFile(
         workbook,
         `Calculo_Materiales_${calculatorName.replace(/ /g, "_")}.xlsx`
       );
     }
   };
+  
 
   const renderForm = () => {
     switch (activeCalculator) {

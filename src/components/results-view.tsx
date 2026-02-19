@@ -83,55 +83,33 @@ export function ResultsView({ results, isLoading, error, activeCalculator, area,
       );
     }
 
-    const isNewFormat = (activeCalculator === 'ceiling' || activeCalculator === 'suspendedCeiling' || activeCalculator === 'suspendedCeiling120x60' || activeCalculator === 'revestimiento' || activeCalculator === 'revestimientoOmega' || activeCalculator === 'pvcSlats') && results && results.length > 0 && results[0].consumptionRate !== undefined;
+    const hasConsumptionRate = results && results.length > 0 && results[0].consumptionRate !== undefined;
 
     if (results && results.length > 0) {
-        if (isNewFormat && area) {
-             return (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Material</TableHead>
-                      <TableHead className="text-right">Consumo x m²</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
-                      <TableHead>Unidad</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {results.map((item, index) => (
-                      <TableRow key={index}>
-                        <TableCell className="font-medium">{item.description}</TableCell>
-                        <TableCell className="text-right font-mono">{item.consumptionRate?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</TableCell>
-                        <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-                        <TableCell>{item.unit}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-            );
-        }
-
-        // Fallback for old calculators
         return (
-            <Table>
-            <TableHeader>
-                <TableRow>
-                <TableHead>Material</TableHead>
-                <TableHead className="text-right">Cantidad</TableHead>
-                <TableHead>Unidad</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {results.map((item, index) => (
-                <TableRow key={index}>
-                    <TableCell className="font-medium">{item.description}</TableCell>
-                    <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-                    <TableCell>{item.unit}</TableCell>
-                </TableRow>
-                ))}
-            </TableBody>
-            </Table>
-        );
+           <Table>
+             <TableHeader>
+               <TableRow>
+                 <TableHead>Material</TableHead>
+                 {hasConsumptionRate && <TableHead className="text-right">Consumo x m²</TableHead>}
+                 <TableHead className="text-right">Cantidad sin Desperdicio</TableHead>
+                 <TableHead className="text-right">Total con Desperdicio</TableHead>
+                 <TableHead>Unidad</TableHead>
+               </TableRow>
+             </TableHeader>
+             <TableBody>
+               {results.map((item, index) => (
+                 <TableRow key={index}>
+                   <TableCell className="font-medium">{item.description}</TableCell>
+                   {hasConsumptionRate && <TableCell className="text-right font-mono">{item.consumptionRate?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</TableCell>}
+                   <TableCell className="text-right font-mono">{item.quantityWithoutWaste?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                   <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                   <TableCell>{item.unit}</TableCell>
+                 </TableRow>
+               ))}
+             </TableBody>
+           </Table>
+       );
     }
 
     return <WelcomeView />;
