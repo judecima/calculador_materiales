@@ -10,6 +10,7 @@ import {
   calculateSuspendedCeiling120x60Materials,
   calculateRevestimientoMaterials,
   calculateRevestimientoOmegaMaterials,
+  calculatePvcSlatsMaterials,
   type MaterialItem,
 } from "@/lib/calculators";
 
@@ -22,7 +23,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "drywall" | "steelFrame";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats" | "drywall" | "steelFrame";
 
 export function CalculatorView({ activeCalculator }: { activeCalculator: CalculatorType }) {
   const [results, setResults] = React.useState<MaterialItem[] | null>(null);
@@ -68,6 +69,9 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         } else if (type === "revestimientoOmega") {
           materials = calculateRevestimientoOmegaMaterials(data);
           calculatedArea = data.area;
+        } else if (type === "pvcSlats") {
+            materials = calculatePvcSlatsMaterials(data);
+            calculatedArea = data.area;
         } else if (type === "drywall") {
           materials = calculateDrywallMaterials(data);
           calculatedArea = data.length * data.height;
@@ -104,6 +108,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         return "Revestimiento 35mm";
       case "revestimientoOmega":
         return "Revestimiento con Omega";
+      case "pvcSlats":
+        return "Tablillas de PVC en Galerias";
       case "drywall":
         return "Drywall";
       case "steelFrame":
@@ -118,7 +124,7 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
 
     const calculatorName = getCalculatorName(lastCalculatedType);
     const hasConsumptionRate =
-      (lastCalculatedType === "ceiling" || lastCalculatedType === "suspendedCeiling" || lastCalculatedType === "suspendedCeiling120x60" || lastCalculatedType === "revestimiento" || lastCalculatedType === "revestimientoOmega") &&
+      (lastCalculatedType === "ceiling" || lastCalculatedType === "suspendedCeiling" || lastCalculatedType === "suspendedCeiling120x60" || lastCalculatedType === "revestimiento" || lastCalculatedType === "revestimientoOmega" || lastCalculatedType === "pvcSlats") &&
       results[0]?.consumptionRate !== undefined;
 
     const head = hasConsumptionRate
@@ -248,6 +254,15 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             isLoading={isLoading && lastCalculatedType === "revestimientoOmega"}
             title="Configuración del Revestimiento con Omega"
             placeholder="Ej: 16"
+          />
+        );
+      case "pvcSlats":
+        return (
+          <SuspendedCeilingCalculatorForm
+            onCalculate={(data) => handleCalculate(data, "pvcSlats")}
+            isLoading={isLoading && lastCalculatedType === "pvcSlats"}
+            title="Configuración de Tablillas de PVC"
+            placeholder="Ej: 175"
           />
         );
       case "drywall":

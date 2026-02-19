@@ -17,7 +17,7 @@ import { Logo } from "@/components/icons";
 import { CalculatorView } from "@/components/calculator-view";
 import { Building, Layers3, Frame, Grid3x3, SquareStack } from "lucide-react";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "drywall" | "steelFrame";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats" | "drywall" | "steelFrame";
 
 const calculatorOptions: {
   id: CalculatorType;
@@ -29,6 +29,7 @@ const calculatorOptions: {
   { id: "suspendedCeiling120x60", label: "Desmontable 120x60", icon: Grid3x3 },
   { id: "revestimiento", label: "Revestimiento 35mm", icon: SquareStack },
   { id: "revestimientoOmega", label: "Revestimiento con Omega", icon: SquareStack },
+  { id: "pvcSlats", label: "Tablillas PVC", icon: SquareStack },
   { id: "drywall", label: "Drywall", icon: Building },
   { id: "steelFrame", label: "Steel Frame", icon: Frame },
 ];

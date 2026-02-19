@@ -1,4 +1,5 @@
 
+
 export type MaterialItem = {
     description: string;
     quantity: number;
@@ -191,6 +192,47 @@ export function calculateRevestimientoOmegaMaterials(input: RevestimientoOmegaMa
         { description: "Tornillos T1 punta aguja", consumptionRate: consumptionRates.tornillosT1, quantity: Math.round(area * consumptionRates.tornillosT1 * wasteFactor), unit: "un", category: "Tornillería" },
         { description: "Tornillos T2 punta aguja", consumptionRate: consumptionRates.tornillosT2, quantity: Math.round(area * consumptionRates.tornillosT2 * wasteFactor), unit: "un", category: "Tornillería" },
     ];
+}
+
+// --- TABLILLAS DE PVC ---
+export type PvcSlatsMaterialsInput = {
+    area: number;
+};
+
+export function calculatePvcSlatsMaterials(input: PvcSlatsMaterialsInput): MaterialItem[] {
+    const { area } = input;
+    if (area <= 0) return [];
+
+    const wasteFactor = 1.02;
+
+    const consumptionRates = {
+        solera35: 0.715,
+        montante35: 0.89,
+        machPvc: 1.78,
+        bordeJ: 0.22,
+        tarugo8: 2.97,
+        tornillo8: 2.97,
+        t1Mecha: 2.97,
+        t1Aguja: 20.05,
+        t2Aguja: 3.71,
+    };
+
+    const materials = [
+        { description: "Solera 35 mm", consumptionRate: consumptionRates.solera35, unit: "ml", category: "Estructura" },
+        { description: "Montante 35 mm", consumptionRate: consumptionRates.montante35, unit: "ml", category: "Estructura" },
+        { description: "Mach PVC 14 mm 20*200*3,00 Mts", consumptionRate: consumptionRates.machPvc, unit: "un", category: "Emplacado" },
+        { description: 'Borde "J"', consumptionRate: consumptionRates.bordeJ, unit: "ml", category: "Estructura" },
+        { description: "Tarugos nº 8", consumptionRate: consumptionRates.tarugo8, unit: "un", category: "Tornillería" },
+        { description: "Tornillos nº 8", consumptionRate: consumptionRates.tornillo8, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta mecha", consumptionRate: consumptionRates.t1Mecha, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta aguja", consumptionRate: consumptionRates.t1Aguja, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T2 punta aguja", consumptionRate: consumptionRates.t2Aguja, unit: "un", category: "Tornillería" },
+    ];
+    
+    return materials.map(m => ({
+        ...m,
+        quantity: Math.round(area * m.consumptionRate * wasteFactor),
+    }));
 }
 
 

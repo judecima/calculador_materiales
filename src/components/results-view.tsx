@@ -83,7 +83,7 @@ export function ResultsView({ results, isLoading, error, activeCalculator, area,
       );
     }
 
-    const isNewFormat = (activeCalculator === 'ceiling' || activeCalculator === 'suspendedCeiling' || activeCalculator === 'suspendedCeiling120x60' || activeCalculator === 'revestimiento' || activeCalculator === 'revestimientoOmega') && results && results.length > 0 && results[0].consumptionRate !== undefined;
+    const isNewFormat = (activeCalculator === 'ceiling' || activeCalculator === 'suspendedCeiling' || activeCalculator === 'suspendedCeiling120x60' || activeCalculator === 'revestimiento' || activeCalculator === 'revestimientoOmega' || activeCalculator === 'pvcSlats') && results && results.length > 0 && results[0].consumptionRate !== undefined;
 
     if (results && results.length > 0) {
         if (isNewFormat && area) {
