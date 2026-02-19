@@ -39,15 +39,15 @@ const formSchema = z.object({
   }),
 });
 
-type CalculatorFormProps = {
+type CeilingCalculatorFormProps = {
   onCalculate: (data: CalculateCeilingMaterialsInput) => void;
   isLoading: boolean;
 };
 
-export function CalculatorForm({
+export function CeilingCalculatorForm({
   onCalculate,
   isLoading,
-}: CalculatorFormProps) {
+}: CeilingCalculatorFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -59,11 +59,11 @@ export function CalculatorForm({
   });
 
   return (
-    <Card className="h-full shadow-lg">
+    <Card className="h-full shadow-lg border-t-0 rounded-t-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <Ruler className="text-primary" />
-          Configuración del Techo
+          Configuración del Cielo Raso
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -81,7 +81,6 @@ export function CalculatorForm({
                         type="number"
                         placeholder="Ej: 3.5"
                         {...field}
-                        value={field.value ?? ""}
                         step="0.01"
                       />
                     </FormControl>
@@ -100,7 +99,6 @@ export function CalculatorForm({
                         type="number"
                         placeholder="Ej: 4.2"
                         {...field}
-                        value={field.value ?? ""}
                         step="0.01"
                       />
                     </FormControl>
@@ -120,7 +118,6 @@ export function CalculatorForm({
                       type="number"
                       placeholder="Ej: 2.5"
                       {...field}
-                      value={field.value ?? ""}
                       step="0.01"
                     />
                   </FormControl>

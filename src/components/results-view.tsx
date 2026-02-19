@@ -13,11 +13,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, FileText, PackageCheck } from "lucide-react";
-import type { CalculateCeilingMaterialsOutput } from "@/ai/flows/calculate-ceiling-materials";
+import type { MaterialItem } from "@/ai/flows/calculate-ceiling-materials";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 type ResultsViewProps = {
-  results: CalculateCeilingMaterialsOutput | null;
+  results: MaterialItem[] | null;
   isLoading: boolean;
   error: string | null;
 };
@@ -74,7 +74,7 @@ export function ResultsView({ results, isLoading, error }: ResultsViewProps) {
       );
     }
 
-    if (results) {
+    if (results && results.length > 0) {
       return (
         <Table>
           <TableHeader>
