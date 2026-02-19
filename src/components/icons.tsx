@@ -1,6 +1,6 @@
 export function Logo() {
   return (
-    <div className="flex items-center gap-2" aria-label="CieloCalc Pro Logo">
+    <div className="flex items-center gap-2" aria-label="Calculo estimado de materiales Logo">
       <svg
         width="28"
         height="28"
@@ -16,8 +16,7 @@ export function Logo() {
         <path d="M12 22V2" />
       </svg>
       <span className="text-xl font-bold font-headline tracking-tight">
-        <span className="text-foreground">CieloCalc</span>
-        <span className="text-primary">Pro</span>
+        <span className="text-foreground">Calculo de Materiales</span>
       </span>
     </div>
   );

@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CieloCalc Pro',
+  title: 'Calculo estimado de materiales',
   description: 'Material calculator for suspended ceilings by Redarquimax',
 };
 
