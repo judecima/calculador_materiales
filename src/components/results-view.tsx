@@ -45,12 +45,7 @@ const ResultsSkeleton = () => (
 );
 
 const WelcomeView = ({ activeCalculator }: { activeCalculator: string }) => {
-  const imageIdMap: { [key: string]: string } = {
-    ceiling: "ceiling-installation",
-    drywall: "drywall-installation",
-    steelFrame: "steel-frame-construction",
-  };
-  const placeholderImage = PlaceHolderImages.find(p => p.id === imageIdMap[activeCalculator]);
+  const placeholderImage = PlaceHolderImages.find(p => p.id === 'steel-frame-construction');
   
   return (
     <div className="text-center">
