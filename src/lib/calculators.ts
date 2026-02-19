@@ -78,12 +78,14 @@ export function calculateSuspendedCeilingMaterials(input: SuspendedCeilingMateri
 
     const materialsData = [
         { description: "Perimetrales de 3 mts", rate: 0.48, unit: "ml", category: "Estructura" },
-        { description: "Largueros de 3,66", rate: 0.84, unit: "ml", category: "Estructura" },
-        { description: "Travesaños de 1,22", rate: 0.84, unit: "ml", category: "Estructura" },
-        { description: "Travesaños de 0,61", rate: 1.68, unit: "ml", category: "Estructura" },
-        { description: "Placa Fissurada 60x60", rate: 2.78, unit: "un", category: "Placas" },
-        { description: "Alambre galvanizado", rate: 0.7, unit: "kg", category: "Fijaciones" },
-        { description: "Fijaciones (Tarugo y Tornillo del 8)", rate: 0.7, unit: "un", category: "Fijaciones" },
+        { description: "Largueros de 3,66", rate: 0.52, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 0,60", rate: 2.7, unit: "ml", category: "Estructura" },
+        { description: "Angulo de ajuste", rate: 0.48, unit: "ml", category: "Estructura" },
+        { description: "Placa Nebula de 60x1,20", rate: 1.46, unit: "un", category: "Placas" },
+        { description: "Tarugos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos T1 punta mecha", rate: 2, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos T1 punta aguja", rate: 2, unit: "un", category: "Fijaciones" },
     ];
     
     return materialsData.map(m => {
@@ -268,10 +270,12 @@ export function calculatePvcSlatsMaterials(input: PvcSlatsMaterialsInput): Mater
         const rate = consumptionRates[m.key as keyof typeof consumptionRates];
         const quantityWithoutWaste = area * rate;
         return {
-            ...m,
+            description: m.description,
             consumptionRate: rate,
             quantity: Math.round(quantityWithoutWaste * wasteFactor),
             quantityWithoutWaste,
+            unit: m.unit,
+            category: m.category,
         }
     });
 }
