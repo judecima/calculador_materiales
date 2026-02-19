@@ -79,7 +79,11 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
           materials = calculateSteelFrameMaterials(data);
           calculatedArea = data.length * data.height;
         }
-        setResults(materials);
+        setResults(materials.map(m => ({
+          ...m,
+          quantity: Math.ceil(m.quantity),
+          quantityWithoutWaste: parseFloat(m.quantityWithoutWaste?.toFixed(2) ?? '0')
+        })));
         setArea(calculatedArea);
       } catch (e: any) {
         const errorMessage = `Ocurrió un error durante el cálculo. Por favor, revise los valores ingresados.`;
