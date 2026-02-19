@@ -79,11 +79,7 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
           materials = calculateSteelFrameMaterials(data);
           calculatedArea = data.length * data.height;
         }
-        setResults(materials.map(m => ({
-          ...m,
-          quantity: m.quantity,
-          quantityWithoutWaste: m.quantityWithoutWaste
-        })));
+        setResults(materials);
         setArea(calculatedArea);
       } catch (e: any) {
         const errorMessage = `Ocurrió un error durante el cálculo. Por favor, revise los valores ingresados.`;
@@ -136,14 +132,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
     const body = results.map((item) => {
       const baseRow = [
         item.description,
-        item.quantityWithoutWaste?.toLocaleString("es-AR", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }) ?? "-",
-        item.quantity.toLocaleString("es-AR", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }),
+        Math.ceil(item.quantityWithoutWaste ?? 0).toString(),
+        Math.ceil(item.quantity).toString(),
         item.unit,
       ];
       if (hasConsumptionRate) {
@@ -179,15 +169,15 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             "Material": item.description,
             "Consumo x m²": item.consumptionRate,
             "M² del Proyecto": area,
-            "Cantidad sin Desperdicio": item.quantityWithoutWaste,
-            "Total con Desperdicio": item.quantity,
+            "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
+            "Total con Desperdicio": Math.ceil(item.quantity),
             "Unidad": item.unit,
           };
         }
         return {
           "Material": item.description,
-          "Cantidad sin Desperdicio": item.quantityWithoutWaste,
-          "Total con Desperdicio": item.quantity,
+          "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
+          "Total con Desperdicio": Math.ceil(item.quantity),
           "Unidad": item.unit,
         };
       });

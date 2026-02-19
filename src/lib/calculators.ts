@@ -18,7 +18,6 @@ export type AreaInput = {
     area: number;
 };
 
-// This is the input for the Drywall form, which is more complex
 export type DrywallMaterialsInput = {
     length: number;
     height: number;
@@ -28,7 +27,6 @@ export type DrywallMaterialsInput = {
     openings?: Opening[];
 };
 
-// This input type remains for the Steel Frame calculator, which is not in the Excel.
 export type SteelFrameMaterialsInput = {
     length: number;
     height: number;
@@ -37,12 +35,24 @@ export type SteelFrameMaterialsInput = {
     openings?: Opening[];
 };
 
-// --- INDEPENDENT CALCULATION FUNCTIONS ---
-// Each function is self-contained and uses rates only from the Excel sheet.
+
+/**
+ * Reusable helper to calculate material quantities without rounding.
+ * @param area The project area (m²).
+ * @param rate The consumption rate of the material per m².
+ * @param wasteFactor The waste factor (e.g., 1.08 for 8% waste).
+ * @returns An object with quantityWithoutWaste and quantity (with waste) with full decimal precision.
+ */
+function calculateMaterial(area: number, rate: number, wasteFactor: number) {
+    const quantityWithoutWaste = area * rate;
+    const quantity = quantityWithoutWaste * wasteFactor;
+    return { quantityWithoutWaste, quantity };
+}
+
 
 /**
  * 1. Calculates materials for "Cielo Raso Junta Tomada".
- * Logic is based exclusively on the provided Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateCeilingMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -64,23 +74,22 @@ export function calculateCeilingMaterials(input: AreaInput): MaterialItem[] {
     ];
 
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.round(totalQuantity),
-            quantityWithoutWaste: Math.round(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
-    }).filter(m => m.quantity > 0 || m.quantityWithoutWaste > 0); // Exclude items with 0 quantity
+    }).filter(m => m.quantity > 0 || m.quantityWithoutWaste > 0);
 }
 
 
 /**
  * 2. Calculates materials for "Cielo Raso Desmontable 60x60".
- * Logic is based exclusively on the provided Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -98,13 +107,12 @@ export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialIt
     ];
 
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.ceil(totalQuantity),
-            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
@@ -113,7 +121,7 @@ export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialIt
 
 /**
  * 3. Calculates materials for "Cielo Raso Desmontable 120x60".
- * Logic is based exclusively on the provided Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateSuspendedCeiling120x60Materials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -132,13 +140,12 @@ export function calculateSuspendedCeiling120x60Materials(input: AreaInput): Mate
 
 
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.ceil(totalQuantity),
-            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
@@ -147,7 +154,7 @@ export function calculateSuspendedCeiling120x60Materials(input: AreaInput): Mate
 
 /**
  * 4. Calculates materials for "Revestimiento de 35 mm".
- * Logic is based exclusively on the provided Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateRevestimientoMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -166,13 +173,12 @@ export function calculateRevestimientoMaterials(input: AreaInput): MaterialItem[
     ];
 
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.ceil(totalQuantity),
-            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
@@ -181,7 +187,7 @@ export function calculateRevestimientoMaterials(input: AreaInput): MaterialItem[
 
 /**
  * 5. Calculates materials for "Revestimiento con Omega".
- * Logic is based exclusively on the provided Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateRevestimientoOmegaMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -198,13 +204,12 @@ export function calculateRevestimientoOmegaMaterials(input: AreaInput): Material
     ];
 
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.ceil(totalQuantity),
-            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
@@ -213,7 +218,7 @@ export function calculateRevestimientoOmegaMaterials(input: AreaInput): Material
 
 /**
  * 6. Calculates materials for "Tablillas de PVC".
- * Logic is based exclusively on the provided Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
     const { area } = input;
@@ -223,20 +228,19 @@ export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
     const materialsData = [
         { description: 'Solera 35 mm', rate: 0.7, unit: 'ml', category: 'Estructura' },
         { description: 'Montante 34 mm', rate: 0.89, unit: 'ml', category: 'Estructura' },
-        { description: 'Machimbre de PVC 200x10 mm', rate: 1.78, unit: 'm²', category: 'Emplacado' },
+        { description: 'Machimbre de PVC 200x10 mm', rate: 1, unit: 'm²', category: 'Emplacado' },
         { description: 'Borde "J"', rate: 0.22, unit: 'ml', category: 'Estructura' },
         { description: 'Tornillo T1 punta aguja', rate: 18, unit: 'un', category: 'Tornillería' },
         { description: 'Fijaciones', rate: 3, unit: 'un', category: 'Tornillería' },
     ];
 
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.ceil(totalQuantity),
-            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
@@ -245,7 +249,7 @@ export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
 
 /**
  * 7. Calculates materials for Drywall ("Tabique Junta Tomada").
- * This function now uses the simple area-based rates from the Excel sheet.
+ * Logic is based exclusively on the provided Excel sheet, maintaining decimal precision.
  */
 export function calculateDrywallMaterials(input: DrywallMaterialsInput): MaterialItem[] {
     const { length, height, openings = [] } = input;
@@ -270,13 +274,12 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     ];
     
     return materialsData.map(material => {
-        const quantityWithoutWaste = area * material.rate;
-        const totalQuantity = quantityWithoutWaste * wasteFactor;
+        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: Math.ceil(totalQuantity),
-            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
+            quantity,
+            quantityWithoutWaste,
             unit: material.unit,
             category: material.category,
         };
@@ -286,8 +289,8 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
 
 /**
  * 8. Calculates materials for "Steel Frame".
- * The Excel sheet does not provide data for Steel Frame.
- * This function is left as-is to avoid breaking existing functionality.
+ * This logic is more complex and not based on a simple area*rate formula.
+ * It's kept separate and maintained with decimal precision, removing previous rounding.
  */
 export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): MaterialItem[] {
     const { length, height, exteriorFinish, insulation, openings = [] } = input;
@@ -305,20 +308,20 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
     const soleraQty = (length * 2) / profileLength;
     calculatedQuantities.push({ description: "Solera PGU 100x0.9mm (tira 6m)", quantityWithoutWaste: soleraQty, unit: "un", category: "Estructura"});
     
-    const numStuds = Math.ceil(length / 0.40) + 1;
+    const numStuds = (length / 0.40) + 1;
     const openingStuds = openings.length * 3; // dintel, jamba x2
     const totalStuds = numStuds + openingStuds;
     const montanteQty = (totalStuds * height) / profileLength;
     calculatedQuantities.push({ description: "Montante PGC 100x0.9mm (tira 6m)", quantityWithoutWaste: montanteQty, unit: "un", category: "Estructura"});
     
     // Arriostramiento
-    const numBraces = Math.ceil(length / 4);
+    const numBraces = (length / 4);
     const braceLength = Math.sqrt(Math.pow(4, 2) + Math.pow(height, 2));
     const braceQty = numBraces * braceLength;
     calculatedQuantities.push({ description: "Cruz de San Andrés (fleje 1.5')", quantityWithoutWaste: braceQty, unit: "ml", category: "Estructura"});
 
     // Anclajes
-    const anclajeQty = Math.ceil(length / 0.6);
+    const anclajeQty = (length / 0.6);
     calculatedQuantities.push({ description: "Anclaje Químico con Varilla", quantityWithoutWaste: anclajeQty, unit: "un", category: "Anclajes y Tornillería"});
     const hexQty = totalStuds * 4;
     calculatedQuantities.push({ description: "Tornillos Hexagonales (10x3/4)", quantityWithoutWaste: hexQty, unit: "un", category: "Anclajes y Tornillería"});
@@ -370,8 +373,8 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
             description: m.description,
             unit: m.unit,
             category: m.category,
-            quantity: Math.ceil(quantityWithWaste),
-            quantityWithoutWaste: Math.ceil(m.quantityWithoutWaste),
+            quantity: quantityWithWaste,
+            quantityWithoutWaste: m.quantityWithoutWaste,
             consumptionRate: m.quantityWithoutWaste / grossArea
         }
     }).filter(m => m.quantity > 0);
