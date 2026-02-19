@@ -15,9 +15,9 @@ import {
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/icons";
 import { CalculatorView } from "@/components/calculator-view";
-import { Building, Layers3, Frame, Grid3x3 } from "lucide-react";
+import { Building, Layers3, Frame, Grid3x3, SquareStack } from "lucide-react";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "drywall" | "steelFrame";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "drywall" | "steelFrame";
 
 const calculatorOptions: {
   id: CalculatorType;
@@ -27,6 +27,7 @@ const calculatorOptions: {
   { id: "ceiling", label: "Junta Tomada", icon: Layers3 },
   { id: "suspendedCeiling", label: "Desmontable 60x60", icon: Grid3x3 },
   { id: "suspendedCeiling120x60", label: "Desmontable 120x60", icon: Grid3x3 },
+  { id: "revestimiento", label: "Revestimiento 35mm", icon: SquareStack },
   { id: "drywall", label: "Drywall", icon: Building },
   { id: "steelFrame", label: "Steel Frame", icon: Frame },
 ];

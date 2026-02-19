@@ -8,6 +8,7 @@ import {
   calculateSteelFrameMaterials,
   calculateSuspendedCeilingMaterials,
   calculateSuspendedCeiling120x60Materials,
+  calculateRevestimientoMaterials,
   type MaterialItem,
 } from "@/lib/calculators";
 
@@ -20,7 +21,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "drywall" | "steelFrame";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "drywall" | "steelFrame";
 
 export function CalculatorView({ activeCalculator }: { activeCalculator: CalculatorType }) {
   const [results, setResults] = React.useState<MaterialItem[] | null>(null);
@@ -60,6 +61,9 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         } else if (type === "suspendedCeiling120x60") {
           materials = calculateSuspendedCeiling120x60Materials(data);
           calculatedArea = data.area;
+        } else if (type === "revestimiento") {
+          materials = calculateRevestimientoMaterials(data);
+          calculatedArea = data.area;
         } else if (type === "drywall") {
           materials = calculateDrywallMaterials(data);
           calculatedArea = data.length * data.height;
@@ -92,6 +96,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         return "Cielo Raso Desmontable 60x60";
       case "suspendedCeiling120x60":
         return "Cielo Raso Desmontable 120x60";
+      case "revestimiento":
+        return "Revestimiento 35mm";
       case "drywall":
         return "Drywall";
       case "steelFrame":
@@ -106,7 +112,7 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
 
     const calculatorName = getCalculatorName(lastCalculatedType);
     const hasConsumptionRate =
-      (lastCalculatedType === "ceiling" || lastCalculatedType === "suspendedCeiling" || lastCalculatedType === "suspendedCeiling120x60") &&
+      (lastCalculatedType === "ceiling" || lastCalculatedType === "suspendedCeiling" || lastCalculatedType === "suspendedCeiling120x60" || lastCalculatedType === "revestimiento") &&
       results[0]?.consumptionRate !== undefined;
 
     const head = hasConsumptionRate
@@ -218,6 +224,15 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             isLoading={isLoading && lastCalculatedType === "suspendedCeiling120x60"}
             title="Configuración del Cielo Raso Desmontable 120x60"
             placeholder="Ej: 50"
+          />
+        );
+      case "revestimiento":
+        return (
+          <SuspendedCeilingCalculatorForm
+            onCalculate={(data) => handleCalculate(data, "revestimiento")}
+            isLoading={isLoading && lastCalculatedType === "revestimiento"}
+            title="Configuración del Revestimiento 35mm"
+            placeholder="Ej: 30"
           />
         );
       case "drywall":
