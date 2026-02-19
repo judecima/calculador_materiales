@@ -25,13 +25,15 @@ export function calculateCeilingMaterials(input: CeilingMaterialsInput): Materia
     if (area <= 0) return [];
     
     const materials: MaterialItem[] = [];
+    const profileLength = 6;
+    const panelArea = 1.2 * 2.4;
 
     // Estructura
-    materials.push({ description: "Soleras 35mm", quantity: perimeter, unit: "ml", category: "Estructura" });
-    materials.push({ description: "Montantes 34mm", quantity: area * 2.5, unit: "ml", category: "Estructura" });
-    materials.push({ description: "Fijaciones (Tarugo y Tornillo del 8)", quantity: perimeter / 0.6, unit: "un", category: "Estructura" });
-    materials.push({ description: "Tornillos T1 (punta aguja)", quantity: area * 2, unit: "un", category: "Tornillería" });
-    materials.push({ description: "Tornillos T2 (punta aguja)", quantity: area * 15, unit: "un", category: "Tornillería" });
+    materials.push({ description: "Soleras 35mm (tira 6m)", quantity: Math.ceil(perimeter / profileLength), unit: "un", category: "Estructura" });
+    materials.push({ description: "Montantes 34mm (tira 6m)", quantity: Math.ceil((area * 2.5) / profileLength), unit: "un", category: "Estructura" });
+    materials.push({ description: "Fijaciones (Tarugo y Tornillo del 8)", quantity: Math.ceil(perimeter / 0.6), unit: "un", category: "Estructura" });
+    materials.push({ description: "Tornillos T1 (punta aguja)", quantity: Math.ceil(area * 2), unit: "un", category: "Tornillería" });
+    materials.push({ description: "Tornillos T2 (punta aguja)", quantity: Math.ceil(area * 15), unit: "un", category: "Tornillería" });
 
     // Aislación
     if (insulation) {
@@ -39,8 +41,7 @@ export function calculateCeilingMaterials(input: CeilingMaterialsInput): Materia
     }
 
     // Emplacado
-    const panelArea = 1.2 * 2.4;
-    materials.push({ description: "Placa de Yeso 12.5mm", quantity: Math.ceil((area / panelArea) * 1.1), unit: "un", category: "Emplacado" });
+    materials.push({ description: "Placa de Yeso 12.5mm (1.20x2.40m)", quantity: Math.ceil((area / panelArea) * 1.1), unit: "un", category: "Emplacado" });
 
     // Masillado
     const jointLength = area * 1.7; // Estimación de juntas
@@ -72,26 +73,29 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     if (netArea <= 0) return [];
     
     const materials: MaterialItem[] = [];
+    const profileLength = 6;
+    const panelArea = 1.2 * 2.4;
 
     // Estructura
-    const soleras = length * (isDouble ? 4 : 2);
+    const solerasMl = length * (isDouble ? 4 : 2);
     const numStuds = Math.ceil(length / 0.48) + 1;
     const openingStuds = openings.length * 2;
     const totalStuds = (numStuds + openingStuds) * (isDouble ? 2 : 1);
-    const montantes = totalStuds * height;
+    const montantesMl = totalStuds * height;
 
-    materials.push({ description: `Soleras 70mm`, quantity: soleras, unit: "ml", category: "Estructura" });
-    materials.push({ description: `Montantes 69mm`, quantity: montantes, unit: "ml", category: "Estructura" });
-    materials.push({ description: "Fijaciones (Tarugo y Tornillo del 8)", quantity: length / 0.6 * (isDouble ? 4 : 2), unit: "un", category: "Estructura" });
+    materials.push({ description: `Soleras 70mm (tira 6m)`, quantity: Math.ceil(solerasMl / profileLength), unit: "un", category: "Estructura" });
+    materials.push({ description: `Montantes 69mm (tira 6m)`, quantity: Math.ceil(montantesMl / profileLength), unit: "un", category: "Estructura" });
+    materials.push({ description: "Fijaciones (Tarugo y Tornillo del 8)", quantity: Math.ceil(length / 0.6 * (isDouble ? 4 : 2)), unit: "un", category: "Estructura" });
     
     if (acousticBands) {
-        materials.push({ description: "Banda Acústica", quantity: length * (isDouble ? 4 : 2), unit: "ml", category: "Estructura" });
+        materials.push({ description: "Banda Acústica", quantity: solerasMl, unit: "ml", category: "Estructura" });
     }
 
+    const totalPanelArea = netArea * (isDouble ? 4 : 2);
+
     // Tornillería
-    materials.push({ description: "Tornillos T1 (punta aguja)", quantity: totalStuds * 5, unit: "un", category: "Tornillería" });
-    const t2qty = netArea * (isDouble ? 4 : 2) * 15;
-    materials.push({ description: "Tornillos T2 (punta aguja)", quantity: t2qty, unit: "un", category: "Tornillería" });
+    materials.push({ description: "Tornillos T1 (punta aguja)", quantity: Math.ceil(totalStuds * 5), unit: "un", category: "Tornillería" });
+    materials.push({ description: "Tornillos T2 (punta aguja)", quantity: Math.ceil(totalPanelArea * 15), unit: "un", category: "Tornillería" });
 
     // Aislación
     if (insulation) {
@@ -99,15 +103,13 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     }
 
     // Emplacado
-    const panelArea = 1.2 * 2.4;
-    const numPanels = Math.ceil(((netArea * (isDouble ? 4 : 2)) / panelArea) * 1.1);
-    materials.push({ description: "Placa de Yeso 12.5mm", quantity: numPanels, unit: "un", category: "Emplacado" });
+    const numPanels = Math.ceil((totalPanelArea / panelArea) * 1.1);
+    materials.push({ description: "Placa de Yeso 12.5mm (1.20x2.40m)", quantity: numPanels, unit: "un", category: "Emplacado" });
 
     // Masillado
-    const totalPanelArea = netArea * (isDouble ? 4 : 2);
     const jointLength = totalPanelArea * 1.7;
     materials.push({ description: "Cinta de Papel (rollo 150m)", quantity: Math.ceil(jointLength / 150), unit: "un", category: "Masillado" });
-    materials.push({ description: "Masilla para Juntas (balde 32kg)", quantity: Math.ceil((totalPanelArea * 1.7) / 32), unit: "un", category: "Masillado" });
+    materials.push({ description: "Masilla para Juntas (balde 32kg)", quantity: Math.ceil((jointLength * 1) / 32), unit: "un", category: "Masillado" });
     
     return materials.map(m => ({ ...m, quantity: parseFloat(m.quantity.toFixed(2)) })).filter(m => m.quantity > 0);
 }
@@ -131,13 +133,14 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
     if (netArea <= 0) return [];
     
     const materials: MaterialItem[] = [];
+    const profileLength = 6;
 
     // Estructura
-    materials.push({ description: "Solera PGU 100x0.9mm", quantity: length * 2, unit: "ml", category: "Estructura" });
+    materials.push({ description: "Solera PGU 100x0.9mm (tira 6m)", quantity: Math.ceil((length * 2) / profileLength), unit: "un", category: "Estructura" });
     const numStuds = Math.ceil(length / 0.40) + 1;
     const openingStuds = openings.length * 3; // dintel, jamba x2
     const totalStuds = numStuds + openingStuds;
-    materials.push({ description: "Montante PGC 100x0.9mm", quantity: totalStuds * height, unit: "ml", category: "Estructura" });
+    materials.push({ description: "Montante PGC 100x0.9mm (tira 6m)", quantity: Math.ceil((totalStuds * height) / profileLength), unit: "un", category: "Estructura" });
     
     // Arriostramiento
     const numBraces = Math.ceil(length / 4);
@@ -146,14 +149,14 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
 
     // Anclajes
     materials.push({ description: "Anclaje Químico con Varilla", quantity: Math.ceil(length / 0.6), unit: "un", category: "Anclajes y Tornillería" });
-    materials.push({ description: "Tornillos Hexagonales (10x3/4)", quantity: totalStuds * 4, unit: "un", category: "Anclajes y Tornillería" });
+    materials.push({ description: "Tornillos Hexagonales (10x3/4)", quantity: Math.ceil(totalStuds * 4), unit: "un", category: "Anclajes y Tornillería" });
     
     // Capa Exterior
     const osbPanelArea = 1.22 * 2.44;
     const numOsbPanels = Math.ceil((netArea / osbPanelArea) * 1.1);
-    materials.push({ description: "Placa OSB 11.1mm", quantity: numOsbPanels, unit: "un", category: "Capa Exterior" });
+    materials.push({ description: "Placa OSB 11.1mm (1.22x2.44m)", quantity: numOsbPanels, unit: "un", category: "Capa Exterior" });
     materials.push({ description: "Barrera de Agua y Viento (rollo 50m²)", quantity: Math.ceil((grossArea * 1.1) / 50), unit: "un", category: "Capa Exterior" });
-    materials.push({ description: "Tornillos para OSB (10x1 5/8)", quantity: netArea * 25, unit: "un", category: "Anclajes y Tornillería" });
+    materials.push({ description: "Tornillos para OSB (10x1 5/8)", quantity: Math.ceil(netArea * 25), unit: "un", category: "Anclajes y Tornillería" });
     if (exteriorFinish === 'osb_eps') {
         materials.push({ description: "Placa EPS 20kg/m³ (espesor 50mm)", quantity: netArea, unit: "m²", category: "Capa Exterior" });
         materials.push({ description: "Base Coat (bolsa 25kg)", quantity: Math.ceil((netArea * 5) / 25), unit: "un", category: "Capa Exterior" });
@@ -168,8 +171,8 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
     // Capa Interior
     const gypsumPanelArea = 1.2 * 2.4;
     const numGypsumPanels = Math.ceil((netArea / gypsumPanelArea) * 1.1);
-    materials.push({ description: "Placa de Yeso 12.5mm", quantity: numGypsumPanels, unit: "un", category: "Aislación y Capa Interior" });
-    materials.push({ description: "Tornillos T2 (6x1)", quantity: netArea * 15, unit: "un", category: "Anclajes y Tornillería" });
+    materials.push({ description: "Placa de Yeso 12.5mm (1.20x2.40m)", quantity: numGypsumPanels, unit: "un", category: "Aislación y Capa Interior" });
+    materials.push({ description: "Tornillos T2 (6x1)", quantity: Math.ceil(netArea * 15), unit: "un", category: "Anclajes y Tornillería" });
     const jointLength = netArea * 1.7;
     materials.push({ description: "Cinta de Papel (rollo 150m)", quantity: Math.ceil(jointLength / 150), unit: "un", category: "Aislación y Capa Interior" });
     materials.push({ description: "Masilla para Juntas (balde 32kg)", quantity: Math.ceil((netArea * 1.7) / 32), unit: "un", category: "Aislación y Capa Interior" });
