@@ -64,11 +64,12 @@ export function calculateCeilingMaterials(input: AreaInput): MaterialItem[] {
 
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -99,11 +100,12 @@ export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialIt
 
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -133,11 +135,12 @@ export function calculateSuspendedCeiling120x60Materials(input: AreaInput): Mate
 
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -168,11 +171,12 @@ export function calculateRevestimientoMaterials(input: AreaInput): MaterialItem[
 
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -202,11 +206,12 @@ export function calculateRevestimientoOmegaMaterials(input: AreaInput): Material
 
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -236,11 +241,12 @@ export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
 
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -277,11 +283,12 @@ export function calculateDrywallMaterials(input: DrywallMaterialsInput): Materia
     
     return materialsData.map(material => {
         const quantityWithoutWaste = area * material.rate;
+        const totalQuantity = quantityWithoutWaste * wasteFactor;
         return {
             description: material.description,
             consumptionRate: material.rate,
-            quantity: quantityWithoutWaste * wasteFactor,
-            quantityWithoutWaste: quantityWithoutWaste,
+            quantity: Math.ceil(totalQuantity),
+            quantityWithoutWaste: Math.ceil(quantityWithoutWaste),
             unit: material.unit,
             category: material.category,
         };
@@ -301,71 +308,83 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
 
     if (netArea <= 0) return [];
     
-    const calculatedQuantities: {description: string, quantity: number, quantityWithoutWaste: number, unit: string, category: string}[] = [];
+    const calculatedQuantities: {description: string, quantityWithoutWaste: number, unit: string, category: string}[] = [];
     const profileLength = 6;
 
     // Estructura
     const soleraQty = (length * 2) / profileLength;
-    calculatedQuantities.push({ description: "Solera PGU 100x0.9mm (tira 6m)", quantity: soleraQty, unit: "un", category: "Estructura", quantityWithoutWaste: soleraQty });
+    calculatedQuantities.push({ description: "Solera PGU 100x0.9mm (tira 6m)", quantityWithoutWaste: soleraQty, unit: "un", category: "Estructura"});
     
     const numStuds = Math.ceil(length / 0.40) + 1;
     const openingStuds = openings.length * 3; // dintel, jamba x2
     const totalStuds = numStuds + openingStuds;
     const montanteQty = (totalStuds * height) / profileLength;
-    calculatedQuantities.push({ description: "Montante PGC 100x0.9mm (tira 6m)", quantity: montanteQty, unit: "un", category: "Estructura", quantityWithoutWaste: montanteQty });
+    calculatedQuantities.push({ description: "Montante PGC 100x0.9mm (tira 6m)", quantityWithoutWaste: montanteQty, unit: "un", category: "Estructura"});
     
     // Arriostramiento
     const numBraces = Math.ceil(length / 4);
     const braceLength = Math.sqrt(Math.pow(4, 2) + Math.pow(height, 2));
     const braceQty = numBraces * braceLength;
-    calculatedQuantities.push({ description: "Cruz de San Andrés (fleje 1.5')", quantity: braceQty, unit: "ml", category: "Estructura", quantityWithoutWaste: braceQty });
+    calculatedQuantities.push({ description: "Cruz de San Andrés (fleje 1.5')", quantityWithoutWaste: braceQty, unit: "ml", category: "Estructura"});
 
     // Anclajes
     const anclajeQty = Math.ceil(length / 0.6);
-    calculatedQuantities.push({ description: "Anclaje Químico con Varilla", quantity: anclajeQty, unit: "un", category: "Anclajes y Tornillería", quantityWithoutWaste: anclajeQty });
+    calculatedQuantities.push({ description: "Anclaje Químico con Varilla", quantityWithoutWaste: anclajeQty, unit: "un", category: "Anclajes y Tornillería"});
     const hexQty = totalStuds * 4;
-    calculatedQuantities.push({ description: "Tornillos Hexagonales (10x3/4)", quantity: hexQty, unit: "un", category: "Anclajes y Tornillería", quantityWithoutWaste: hexQty });
+    calculatedQuantities.push({ description: "Tornillos Hexagonales (10x3/4)", quantityWithoutWaste: hexQty, unit: "un", category: "Anclajes y Tornillería"});
     
     // Capa Exterior
     const osbPanelArea = 1.22 * 2.44;
     const osbQty = (netArea / osbPanelArea);
-    calculatedQuantities.push({ description: "Placa OSB 11.1mm (1.22x2.44m)", quantity: osbQty, unit: "un", category: "Capa Exterior", quantityWithoutWaste: osbQty });
+    calculatedQuantities.push({ description: "Placa OSB 11.1mm (1.22x2.44m)", quantityWithoutWaste: osbQty, unit: "un", category: "Capa Exterior"});
 
     const barreraQty = (grossArea) / 50;
-    calculatedQuantities.push({ description: "Barrera de Agua y Viento (rollo 50m²)", quantity: barreraQty, unit: "un", category: "Capa Exterior", quantityWithoutWaste: barreraQty });
+    calculatedQuantities.push({ description: "Barrera de Agua y Viento (rollo 50m²)", quantityWithoutWaste: barreraQty, unit: "un", category: "Capa Exterior"});
 
     const tornillosOsbQty = netArea * 25;
-    calculatedQuantities.push({ description: "Tornillos para OSB (10x1 5/8)", quantity: tornillosOsbQty, unit: "un", category: "Anclajes y Tornillería", quantityWithoutWaste: tornillosOsbQty });
+    calculatedQuantities.push({ description: "Tornillos para OSB (10x1 5/8)", quantityWithoutWaste: tornillosOsbQty, unit: "un", category: "Anclajes y Tornillería"});
     
     if (exteriorFinish === 'osb_eps') {
         const epsQty = netArea;
-        calculatedQuantities.push({ description: "Placa EPS 20kg/m³ (espesor 50mm)", quantity: epsQty, unit: "m²", category: "Capa Exterior", quantityWithoutWaste: epsQty });
+        calculatedQuantities.push({ description: "Placa EPS 20kg/m³ (espesor 50mm)", quantityWithoutWaste: epsQty, unit: "m²", category: "Capa Exterior"});
         const baseCoatQty = (netArea * 5) / 25;
-        calculatedQuantities.push({ description: "Base Coat (bolsa 25kg)", quantity: baseCoatQty, unit: "un", category: "Capa Exterior", quantityWithoutWaste: baseCoatQty });
+        calculatedQuantities.push({ description: "Base Coat (bolsa 25kg)", quantityWithoutWaste: baseCoatQty, unit: "un", category: "Capa Exterior"});
         const mallaQty = (netArea) / 50;
-        calculatedQuantities.push({ description: "Malla de Fibra de Vidrio (rollo 50m²)", quantity: mallaQty, unit: "un", category: "Capa Exterior", quantityWithoutWaste: mallaQty });
+        calculatedQuantities.push({ description: "Malla de Fibra de Vidrio (rollo 50m²)", quantityWithoutWaste: mallaQty, unit: "un", category: "Capa Exterior"});
     }
 
     // Aislación Interior
     if (insulation) {
         const lanaQty = netArea;
-        calculatedQuantities.push({ description: "Lana de Vidrio 100mm", quantity: lanaQty, unit: "m²", category: "Aislación y Capa Interior", quantityWithoutWaste: lanaQty });
+        calculatedQuantities.push({ description: "Lana de Vidrio 100mm", quantityWithoutWaste: lanaQty, unit: "m²", category: "Aislación y Capa Interior"});
     }
     
     // Capa Interior
     const gypsumPanelArea = 1.2 * 2.4;
     const gypsumQty = netArea / gypsumPanelArea;
-    calculatedQuantities.push({ description: "Placa de Yeso 12.5mm (1.20x2.40m)", quantity: gypsumQty, unit: "un", category: "Aislación y Capa Interior", quantityWithoutWaste: gypsumQty });
+    calculatedQuantities.push({ description: "Placa de Yeso 12.5mm (1.20x2.40m)", quantityWithoutWaste: gypsumQty, unit: "un", category: "Aislación y Capa Interior"});
     
     const t2Qty = netArea * 15;
-    calculatedQuantities.push({ description: "Tornillos T2 (6x1)", quantity: t2Qty, unit: "un", category: "Anclajes y Tornillería", quantityWithoutWaste: t2Qty });
+    calculatedQuantities.push({ description: "Tornillos T2 (6x1)", quantityWithoutWaste: t2Qty, unit: "un", category: "Anclajes y Tornillería"});
 
     const jointLength = netArea * 1.7;
     const cintaQty = jointLength / 150;
-    calculatedQuantities.push({ description: "Cinta de Papel (rollo 150m)", quantity: cintaQty, unit: "un", category: "Aislación y Capa Interior", quantityWithoutWaste: cintaQty });
+    calculatedQuantities.push({ description: "Cinta de Papel (rollo 150m)", quantityWithoutWaste: cintaQty, unit: "un", category: "Aislación y Capa Interior"});
     
     const masillaQty = (netArea * 1.7) / 32;
-    calculatedQuantities.push({ description: "Masilla para Juntas (balde 32kg)", quantity: masillaQty, unit: "un", category: "Aislación y Capa Interior", quantityWithoutWaste: masillaQty });
+    calculatedQuantities.push({ description: "Masilla para Juntas (balde 32kg)", quantityWithoutWaste: masillaQty, unit: "un", category: "Aislación y Capa Interior"});
 
-    return calculatedQuantities.map(m => ({ ...m, quantity: m.quantity * wasteFactor, consumptionRate: m.quantity / grossArea })).filter(m => m.quantity > 0);
+    return calculatedQuantities.map(m => {
+        const quantityWithWaste = m.quantityWithoutWaste * wasteFactor;
+        return {
+            description: m.description,
+            unit: m.unit,
+            category: m.category,
+            quantity: Math.ceil(quantityWithWaste),
+            quantityWithoutWaste: Math.ceil(m.quantityWithoutWaste),
+            consumptionRate: m.quantityWithoutWaste / grossArea
+        }
+    }).filter(m => m.quantity > 0);
 }
+
+    
