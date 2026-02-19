@@ -26,11 +26,15 @@ const formSchema = z.object({
 type SuspendedCeilingCalculatorFormProps = {
   onCalculate: (data: SuspendedCeilingMaterialsInput) => void;
   isLoading: boolean;
+  title: string;
+  placeholder?: string;
 };
 
 export function SuspendedCeilingCalculatorForm({
   onCalculate,
   isLoading,
+  title,
+  placeholder = "Ej: 66",
 }: SuspendedCeilingCalculatorFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,7 +52,7 @@ export function SuspendedCeilingCalculatorForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <Ruler className="text-primary" />
-          Configuración del Cielo Raso Desmontable 60x60
+          {title}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -63,7 +67,7 @@ export function SuspendedCeilingCalculatorForm({
                   <FormControl>
                     <Input
                       type="number"
-                      placeholder="Ej: 66"
+                      placeholder={placeholder}
                       {...field}
                       value={field.value ?? ""}
                       step="0.01"

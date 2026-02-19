@@ -87,6 +87,38 @@ export function calculateSuspendedCeilingMaterials(input: SuspendedCeilingMateri
     }));
 }
 
+// --- CIELO RASO DESMONTABLE 120x60 ---
+export type SuspendedCeiling120x60MaterialsInput = {
+    area: number;
+};
+
+export function calculateSuspendedCeiling120x60Materials(input: SuspendedCeiling120x60MaterialsInput): MaterialItem[] {
+    const { area } = input;
+    if (area <= 0) return [];
+
+    const wasteFactor = 1.05;
+
+    const materialsData = [
+        { description: "Perimetrales de 3 mts", rate: 0.48, unit: "ml", category: "Estructura" },
+        { description: "Largueros de 3,66", rate: 0.52, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 0,60", rate: 1.4, unit: "ml", category: "Estructura" },
+        { description: "Angulo de ajuste", rate: 0.48, unit: "ml", category: "Estructura" },
+        { description: "Placa Nebula de 60x1,20", rate: 1.46, unit: "un", category: "Placas" },
+        { description: "Tarugos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos T1 punta mecha", rate: 2, unit: "un", category: "Fijaciones" },
+        { description: "Tornillos T1 punta aguja", rate: 2, unit: "un", category: "Fijaciones" },
+    ];
+    
+    return materialsData.map(m => ({
+        description: m.description,
+        consumptionRate: m.rate,
+        quantity: Math.round(area * m.rate * wasteFactor),
+        unit: m.unit,
+        category: m.category
+    }));
+}
+
 
 // --- DRYWALL ---
 export type DrywallMaterialsInput = {
