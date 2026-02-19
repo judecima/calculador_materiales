@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
   calculateCeilingMaterials,
@@ -15,28 +15,36 @@ import { DrywallCalculatorForm } from "./partition-calculator-form";
 import { SteelFrameCalculatorForm } from "./steel-frame-calculator-form";
 import { SuspendedCeilingCalculatorForm } from "./suspended-ceiling-calculator-form";
 import { ResultsView } from "./results-view";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-export function CalculatorView() {
-  const [results, setResults] = useState<MaterialItem[] | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [area, setArea] = useState<number | null>(null);
+type CalculatorType = "ceiling" | "suspendedCeiling" | "drywall" | "steelFrame";
+
+export function CalculatorView({ activeCalculator }: { activeCalculator: CalculatorType }) {
+  const [results, setResults] = React.useState<MaterialItem[] | null>(null);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [area, setArea] = React.useState<number | null>(null);
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("ceiling");
+  const [lastCalculatedType, setLastCalculatedType] = React.useState<CalculatorType | null>(null);
+
+  React.useEffect(() => {
+    setResults(null);
+    setError(null);
+    setArea(null);
+  }, [activeCalculator]);
+
 
   const handleCalculate = (
     data: any,
-    type: "ceiling" | "drywall" | "steelFrame" | "suspendedCeiling"
+    type: CalculatorType
   ) => {
     setIsLoading(true);
     setError(null);
     setResults(null);
     setArea(null);
-    setActiveTab(type);
+    setLastCalculatedType(type);
 
     setTimeout(() => {
       try {
@@ -88,11 +96,11 @@ export function CalculatorView() {
   };
 
   const handleExport = (format: "excel" | "pdf") => {
-    if (!results || area === null) return;
+    if (!results || area === null || lastCalculatedType === null) return;
 
-    const calculatorName = getCalculatorName(activeTab);
+    const calculatorName = getCalculatorName(lastCalculatedType);
     const hasConsumptionRate =
-      (activeTab === "ceiling" || activeTab === "suspendedCeiling") &&
+      (lastCalculatedType === "ceiling" || lastCalculatedType === "suspendedCeiling") &&
       results[0]?.consumptionRate !== undefined;
 
     const head = hasConsumptionRate
@@ -179,66 +187,56 @@ export function CalculatorView() {
     }
   };
 
-  const onTabChange = (value: string) => {
-    setActiveTab(value);
-    setResults(null);
-    setError(null);
-    setArea(null);
-  };
+  const renderForm = () => {
+    switch (activeCalculator) {
+      case "ceiling":
+        return (
+          <CeilingCalculatorForm
+            onCalculate={(data) => handleCalculate(data, "ceiling")}
+            isLoading={isLoading && lastCalculatedType === "ceiling"}
+          />
+        );
+      case "suspendedCeiling":
+        return (
+          <SuspendedCeilingCalculatorForm
+            onCalculate={(data) => handleCalculate(data, "suspendedCeiling")}
+            isLoading={isLoading && lastCalculatedType === "suspendedCeiling"}
+          />
+        );
+      case "drywall":
+        return (
+          <DrywallCalculatorForm
+            onCalculate={(data) => handleCalculate(data, "drywall")}
+            isLoading={isLoading && lastCalculatedType === "drywall"}
+          />
+        );
+      case "steelFrame":
+        return (
+          <SteelFrameCalculatorForm
+            onCalculate={(data) => handleCalculate(data, "steelFrame")}
+            isLoading={isLoading && lastCalculatedType === "steelFrame"}
+          />
+        );
+      default:
+        return null;
+    }
+  }
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-        <div className="lg:col-span-2">
-          <Tabs
-            defaultValue="ceiling"
-            className="w-full"
-            onValueChange={onTabChange}
-            value={activeTab}
-          >
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="ceiling">Junta Tomada</TabsTrigger>
-              <TabsTrigger value="suspendedCeiling">Desmontable 60x60</TabsTrigger>
-              <TabsTrigger value="drywall">Drywall</TabsTrigger>
-              <TabsTrigger value="steelFrame">Steel Frame</TabsTrigger>
-            </TabsList>
-            <TabsContent value="ceiling">
-              <CeilingCalculatorForm
-                onCalculate={(data) => handleCalculate(data, "ceiling")}
-                isLoading={isLoading && activeTab === "ceiling"}
-              />
-            </TabsContent>
-            <TabsContent value="suspendedCeiling">
-              <SuspendedCeilingCalculatorForm
-                onCalculate={(data) => handleCalculate(data, "suspendedCeiling")}
-                isLoading={isLoading && activeTab === "suspendedCeiling"}
-              />
-            </TabsContent>
-            <TabsContent value="drywall">
-              <DrywallCalculatorForm
-                onCalculate={(data) => handleCalculate(data, "drywall")}
-                isLoading={isLoading && activeTab === "drywall"}
-              />
-            </TabsContent>
-            <TabsContent value="steelFrame">
-              <SteelFrameCalculatorForm
-                onCalculate={(data) => handleCalculate(data, "steelFrame")}
-                isLoading={isLoading && activeTab === "steelFrame"}
-              />
-            </TabsContent>
-          </Tabs>
-        </div>
-        <div className="lg:col-span-3">
-          <ResultsView
-            results={results}
-            isLoading={isLoading}
-            error={error}
-            activeCalculator={activeTab}
-            area={area}
-            onExportExcel={() => handleExport("excel")}
-            onExportPDF={() => handleExport("pdf")}
-          />
-        </div>
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+      <div className="lg:col-span-2">
+        {renderForm()}
+      </div>
+      <div className="lg:col-span-3">
+        <ResultsView
+          results={results}
+          isLoading={isLoading}
+          error={error}
+          activeCalculator={lastCalculatedType || activeCalculator}
+          area={area}
+          onExportExcel={() => handleExport("excel")}
+          onExportPDF={() => handleExport("pdf")}
+        />
       </div>
     </div>
   );
