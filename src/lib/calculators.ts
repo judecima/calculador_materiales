@@ -63,84 +63,69 @@ export function calculateSuspendedCeilingMaterials(input: SuspendedCeilingMateri
     const { area } = input;
     if (area <= 0) return [];
 
-    const wasteFactor = 1.05;
+    const wasteFactor = 1.08;
 
-    const consumptionRatesMl = {
-        perimetrales: 0.48,
-        largueros: 0.52,
-        travesanos: 2.7,
-        anguloAjuste: 0.48,
+    // Consumption rates for a 61x61cm grid
+    const mlPerM2 = {
+        perimetral: 0.5,
+        larguero: 0.84,
+        travesano122: 1.68,
     };
-    const consumptionRatesUn = {
-        placa: 1.46,
-        tarugos8: 5,
-        tornillos8: 5,
-        tornillosT1mecha: 2,
-        tornillosT1aguja: 2,
+    const unPerM2 = {
+        travesano061: 2.78,
+        placa: 2.78,
+        alambre: 0.9,
+        fijaciones: 1.8,
     };
-
-    const perimetralesMlTotal = area * consumptionRatesMl.perimetrales * wasteFactor;
-    const larguerosMlTotal = area * consumptionRatesMl.largueros * wasteFactor;
-    const travesanosMlTotal = area * consumptionRatesMl.travesanos * wasteFactor;
-    const anguloAjusteMlTotal = area * consumptionRatesMl.anguloAjuste * wasteFactor;
 
     const materialsBase: Omit<MaterialItem, 'quantity' | 'consumptionRate'>[] = [
-        { description: "Perimetrales de 3 mts", unit: "un", category: "Estructura" },
-        { description: "Largueros de 3,66 mts", unit: "un", category: "Estructura" },
-        { description: "Travesaños de 0,60 mts", unit: "un", category: "Estructura" },
-        { description: "Angulo de ajuste (3 mts)", unit: "un", category: "Estructura" },
-        { description: "Placa Nebula de 60x1,20", unit: "un", category: "Placas" },
-        { description: "Tarugos nº 8", unit: "un", category: "Tornillería" },
-        { description: "Tornillos nº 8", unit: "un", category: "Tornillería" },
-        { description: "Tornillos T1 punta mecha", unit: "un", category: "Tornillería" },
-        { description: "Tornillos T1 punta aguja", unit: "un", category: "Tornillería" },
+        { description: "Perfil Perimetral (3.05m)", unit: "un", category: "Estructura" },
+        { description: "Larguero (3.66m)", unit: "un", category: "Estructura" },
+        { description: "Travesaño (1.22m)", unit: "un", category: "Estructura" },
+        { description: "Travesaño (0.61m)", unit: "un", category: "Estructura" },
+        { description: "Placa Desmontable 61x61cm", unit: "un", category: "Placas" },
+        { description: "Alambre Galvanizado (para velas)", unit: "un", category: "Fijaciones" },
+        { description: "Fijaciones (Tarugo y Tornillo del 8)", unit: "un", category: "Fijaciones" },
     ];
 
     return materialsBase.map(m => {
         let quantity = 0;
-        let consumptionRate = 0;
+        let consumptionRate = 0; // Consumption of final units (profiles, panels) per m²
 
         switch (m.description) {
-            case "Perimetrales de 3 mts":
-                quantity = Math.ceil(perimetralesMlTotal / 3);
-                consumptionRate = consumptionRatesMl.perimetrales / 3;
+            case "Perfil Perimetral (3.05m)":
+                consumptionRate = mlPerM2.perimetral / 3.05;
                 break;
-            case "Largueros de 3,66 mts":
-                quantity = Math.ceil(larguerosMlTotal / 3.66);
-                consumptionRate = consumptionRatesMl.largueros / 3.66;
+            case "Larguero (3.66m)":
+                consumptionRate = mlPerM2.larguero / 3.66;
                 break;
-            case "Travesaños de 0,60 mts":
-                quantity = Math.ceil(travesanosMlTotal / 0.60);
-                consumptionRate = consumptionRatesMl.travesanos / 0.60;
+            case "Travesaño (1.22m)":
+                consumptionRate = mlPerM2.travesano122 / 1.22;
                 break;
-            case "Angulo de ajuste (3 mts)":
-                quantity = Math.ceil(anguloAjusteMlTotal / 3);
-                consumptionRate = consumptionRatesMl.anguloAjuste / 3;
+            case "Travesaño (0.61m)":
+                consumptionRate = unPerM2.travesano061;
                 break;
-            case "Placa Nebula de 60x1,20":
-                quantity = Math.ceil(area * consumptionRatesUn.placa * wasteFactor);
-                consumptionRate = consumptionRatesUn.placa;
+            case "Placa Desmontable 61x61cm":
+                consumptionRate = unPerM2.placa;
                 break;
-            case "Tarugos nº 8":
-                quantity = Math.ceil(area * consumptionRatesUn.tarugos8 * wasteFactor);
-                consumptionRate = consumptionRatesUn.tarugos8;
+            case "Alambre Galvanizado (para velas)":
+                consumptionRate = unPerM2.alambre;
                 break;
-            case "Tornillos nº 8":
-                quantity = Math.ceil(area * consumptionRatesUn.tornillos8 * wasteFactor);
-                consumptionRate = consumptionRatesUn.tornillos8;
-                break;
-            case "Tornillos T1 punta mecha":
-                quantity = Math.ceil(area * consumptionRatesUn.tornillosT1mecha * wasteFactor);
-                consumptionRate = consumptionRatesUn.tornillosT1mecha;
-                break;
-            case "Tornillos T1 punta aguja":
-                quantity = Math.ceil(area * consumptionRatesUn.tornillosT1aguja * wasteFactor);
-                consumptionRate = consumptionRatesUn.tornillosT1aguja;
+            case "Fijaciones (Tarugo y Tornillo del 8)":
+                consumptionRate = unPerM2.fijaciones;
                 break;
         }
-        return { ...m, quantity, consumptionRate };
+
+        quantity = Math.ceil(area * consumptionRate * wasteFactor);
+        
+        return { 
+            ...m, 
+            quantity,
+            consumptionRate: parseFloat(consumptionRate.toFixed(3)) 
+        };
     });
 }
+
 
 // --- DRYWALL ---
 export type DrywallMaterialsInput = {

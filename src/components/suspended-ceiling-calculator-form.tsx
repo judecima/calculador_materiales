@@ -48,7 +48,7 @@ export function SuspendedCeilingCalculatorForm({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <Ruler className="text-primary" />
-          Configuración del Cielo Raso Desmontable
+          Configuración del Cielo Raso Desmontable 60x60
         </CardTitle>
       </CardHeader>
       <CardContent>

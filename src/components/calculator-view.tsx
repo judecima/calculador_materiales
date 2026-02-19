@@ -77,7 +77,7 @@ export function CalculatorView() {
       case "ceiling":
         return "Cielo Raso Junta Tomada";
       case "suspendedCeiling":
-        return "Cielo Raso Desmontable";
+        return "Cielo Raso Desmontable 60x60";
       case "drywall":
         return "Drywall";
       case "steelFrame":
@@ -198,7 +198,7 @@ export function CalculatorView() {
           >
             <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="ceiling">Junta Tomada</TabsTrigger>
-              <TabsTrigger value="suspendedCeiling">Desmontable</TabsTrigger>
+              <TabsTrigger value="suspendedCeiling">Desmontable 60x60</TabsTrigger>
               <TabsTrigger value="drywall">Drywall</TabsTrigger>
               <TabsTrigger value="steelFrame">Steel Frame</TabsTrigger>
             </TabsList>
