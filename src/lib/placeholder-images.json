@@ -5,18 +5,6 @@
       "description": "A modern room with a complex suspended ceiling being installed.",
       "imageUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjeXBydXNzJTIwc2VpbGluZyUyMGluc3RhbGxhdGlvbnxlbnwwfHx8fDE3NzE1MTQ4MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "suspended ceiling"
-    },
-    {
-      "id": "drywall-installation",
-      "description": "A construction worker installing drywall panels on a metal stud frame.",
-      "imageUrl": "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkcnl3YWxsJTIwaW5zdGFsbGF0aW9ufGVufDB8fHx8MTc3MTk0MjYwMXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "drywall installation"
-    },
-    {
-      "id": "steel-frame-construction",
-      "description": "A steel frame house under construction against a blue sky.",
-      "imageUrl": "/images/steel-frame-construction.jpg",
-      "imageHint": "steel construction"
     }
   ]
 }

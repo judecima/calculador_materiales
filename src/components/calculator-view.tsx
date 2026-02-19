@@ -4,8 +4,6 @@ import * as React from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
   calculateCeilingMaterials,
-  calculateDrywallMaterials,
-  calculateSteelFrameMaterials,
   calculateSuspendedCeilingMaterials,
   calculateSuspendedCeiling120x60Materials,
   calculateRevestimientoMaterials,
@@ -15,15 +13,13 @@ import {
 } from "@/lib/calculators";
 
 import { CeilingCalculatorForm } from "./calculator-form";
-import { DrywallCalculatorForm } from "./partition-calculator-form";
-import { SteelFrameCalculatorForm } from "./steel-frame-calculator-form";
 import { SuspendedCeilingCalculatorForm } from "./suspended-ceiling-calculator-form";
 import { ResultsView } from "./results-view";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats" | "drywall" | "steelFrame";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats";
 
 export function CalculatorView({ activeCalculator }: { activeCalculator: CalculatorType }) {
   const [results, setResults] = React.useState<MaterialItem[] | null>(null);
@@ -72,12 +68,6 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         } else if (type === "pvcSlats") {
             materials = calculatePvcSlatsMaterials(data);
             calculatedArea = data.area;
-        } else if (type === "drywall") {
-          materials = calculateDrywallMaterials(data);
-          calculatedArea = data.length * data.height;
-        } else if (type === "steelFrame") {
-          materials = calculateSteelFrameMaterials(data);
-          calculatedArea = data.length * data.height;
         }
         setResults(materials);
         setArea(calculatedArea);
@@ -110,10 +100,6 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         return "Revestimiento con Omega";
       case "pvcSlats":
         return "Tablillas de PVC en Galerias";
-      case "drywall":
-        return "Drywall";
-      case "steelFrame":
-        return "Steel Frame";
       default:
         return "";
     }
@@ -130,19 +116,19 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
       : [["Material", "Cantidad sin Desperdicio", "Total con Desperdicio", "Unidad"]];
   
     const body = results.map((item) => {
-      const baseRow = [
-        item.description,
-        Math.ceil(item.quantityWithoutWaste ?? 0).toString(),
-        item.quantity.toString(),
-        item.unit,
-      ];
-      if (hasConsumptionRate) {
-        baseRow.splice(1, 0, item.consumptionRate?.toLocaleString("es-AR", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 3,
-        }) ?? "-");
-      }
-      return baseRow;
+        const row = [
+            item.description,
+            Math.ceil(item.quantityWithoutWaste ?? 0).toString(),
+            item.quantity.toString(),
+            item.unit,
+        ];
+        if (hasConsumptionRate) {
+            row.splice(1, 0, item.consumptionRate?.toLocaleString("es-AR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 3,
+            }) ?? "-");
+        }
+        return row;
     });
   
     if (format === "pdf") {
@@ -164,22 +150,29 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
     } else {
       // Excel
       const data = results.map((item) => {
-        if (hasConsumptionRate) {
-          return {
+        const baseData: {[key: string]: any} = {
             "Material": item.description,
-            "Consumo x m²": item.consumptionRate,
             "M² del Proyecto": area,
             "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
             "Total con Desperdicio": item.quantity,
             "Unidad": item.unit,
-          };
-        }
-        return {
-          "Material": item.description,
-          "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
-          "Total con Desperdicio": item.quantity,
-          "Unidad": item.unit,
         };
+
+        if (hasConsumptionRate) {
+            baseData["Consumo x m²"] = item.consumptionRate;
+             // Reorder
+             const orderedData: {[key: string]: any} = {
+                "Material": baseData["Material"],
+                "Consumo x m²": baseData["Consumo x m²"],
+                "M² del Proyecto": baseData["M² del Proyecto"],
+                "Cantidad sin Desperdicio": baseData["Cantidad sin Desperdicio"],
+                "Total con Desperdicio": baseData["Total con Desperdicio"],
+                "Unidad": baseData["Unidad"],
+             };
+             return orderedData;
+        }
+
+        return baseData;
       });
   
       const worksheet = XLSX.utils.json_to_sheet(data);
@@ -255,20 +248,6 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             isLoading={isLoading && lastCalculatedType === "pvcSlats"}
             title="Configuración de Tablillas de PVC"
             placeholder="Ej: 175"
-          />
-        );
-      case "drywall":
-        return (
-          <DrywallCalculatorForm
-            onCalculate={(data) => handleCalculate(data, "drywall")}
-            isLoading={isLoading && lastCalculatedType === "drywall"}
-          />
-        );
-      case "steelFrame":
-        return (
-          <SteelFrameCalculatorForm
-            onCalculate={(data) => handleCalculate(data, "steelFrame")}
-            isLoading={isLoading && lastCalculatedType === "steelFrame"}
           />
         );
       default:

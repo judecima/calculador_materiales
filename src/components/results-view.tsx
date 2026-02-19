@@ -39,7 +39,7 @@ const ResultsSkeleton = () => (
 );
 
 const WelcomeView = () => {
-  const placeholderImage = PlaceHolderImages.find(p => p.id === 'steel-frame-construction');
+  const placeholderImage = PlaceHolderImages.find(p => p.id === 'ceiling-installation');
   
   return (
     <div className="text-center">
@@ -102,8 +102,13 @@ export function ResultsView({ results, isLoading, error, activeCalculator, area,
                  <TableRow key={index}>
                    <TableCell className="font-medium">{item.description}</TableCell>
                    {hasConsumptionRate && <TableCell className="text-right font-mono">{item.consumptionRate?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</TableCell>}
-                   <TableCell className="text-right font-mono">{Math.ceil(item.quantityWithoutWaste ?? 0).toLocaleString('es-AR')}</TableCell>
-                   <TableCell className="text-right font-mono">{item.quantity.toLocaleString('es-AR')}</TableCell>
+                   <TableCell className="text-right font-mono">
+                      {Math.ceil(item.quantityWithoutWaste).toLocaleString('es-AR')}
+                    </TableCell>
+
+                    <TableCell className="text-right font-mono">
+                      {item.quantity.toLocaleString('es-AR')}
+                    </TableCell>
                    <TableCell>{item.unit}</TableCell>
                  </TableRow>
                ))}

@@ -15,9 +15,9 @@ import {
 } from "@/components/ui/sidebar";
 import { Logo } from "@/components/icons";
 import { CalculatorView } from "@/components/calculator-view";
-import { Building, Layers3, Frame, Grid3x3, SquareStack } from "lucide-react";
+import { Layers3, Grid3x3, SquareStack } from "lucide-react";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats" | "drywall" | "steelFrame";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats";
 
 const calculatorOptions: {
   id: CalculatorType;
@@ -30,8 +30,6 @@ const calculatorOptions: {
   { id: "revestimiento", label: "Revestimiento 35mm", icon: SquareStack },
   { id: "revestimientoOmega", label: "Revestimiento con Omega", icon: SquareStack },
   { id: "pvcSlats", label: "Tablillas PVC", icon: SquareStack },
-  { id: "drywall", label: "Drywall", icon: Building },
-  { id: "steelFrame", label: "Steel Frame", icon: Frame },
 ];
 
 export default function DashboardPage() {

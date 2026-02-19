@@ -1,11 +1,10 @@
-
 export type MaterialItem = {
     description: string;
     quantity: number; // Final CEILED quantity WITH waste
     unit: string;
     category?: string;
     consumptionRate?: number;
-    quantityWithoutWaste?: number; // Original decimal quantity WITHOUT waste
+    quantityWithoutWaste: number; // Original decimal quantity WITHOUT waste
 };
 
 export type Opening = {
@@ -17,24 +16,6 @@ export type Opening = {
 export type AreaInput = {
     area: number;
 };
-
-export type DrywallMaterialsInput = {
-    length: number;
-    height: number;
-    partitionType: 'simple' | 'doble';
-    insulation: boolean;
-    acousticBands: boolean;
-    openings?: Opening[];
-};
-
-export type SteelFrameMaterialsInput = {
-    length: number;
-    height: number;
-    exteriorFinish: 'osb' | 'osb_eps';
-    insulation: boolean;
-    openings?: Opening[];
-};
-
 
 /**
  * Reusable helper to calculate material quantities exactly like the Excel formula.
@@ -49,9 +30,11 @@ export type SteelFrameMaterialsInput = {
 function calculateMaterial(area: number, rate: number, wasteFactor: number) {
     const quantityWithoutWaste = area * rate;
     const quantityWithWaste = quantityWithoutWaste * wasteFactor;
+    const finalQuantity = Math.ceil(quantityWithWaste);
+
     return {
-        quantityWithoutWaste, // This is a decimal
-        quantity: Math.ceil(quantityWithWaste), // This is an integer
+        quantityWithoutWaste,
+        quantity: finalQuantity,
     };
 }
 
@@ -88,7 +71,7 @@ export function calculateCeilingMaterials(input: AreaInput): MaterialItem[] {
             unit: material.unit,
             category: material.category,
         };
-    }).filter(m => m.quantity > 0 || (m.quantityWithoutWaste && m.quantityWithoutWaste > 0));
+    }).filter(m => m.quantity > 0 || m.quantityWithoutWaste > 0);
 }
 
 
@@ -245,134 +228,4 @@ export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
             category: material.category,
         };
     });
-}
-
-/**
- * 7. Calculates materials for Drywall ("Tabique Junta Tomada").
- */
-export function calculateDrywallMaterials(input: DrywallMaterialsInput): MaterialItem[] {
-    const { length, height, openings = [] } = input;
-    
-    const grossArea = length * height;
-    const openingsArea = openings.reduce((sum, op) => sum + (op.width * op.height), 0);
-    const area = grossArea - openingsArea;
-
-    if (area <= 0) return [];
-    
-    const wasteFactor = 1.10;
-    const materialsData = [
-        { description: "Solera de 70 mm", rate: 0.8, unit: "ml", category: "Estructura" },
-        { description: "Montante de 70 mm", rate: 2.5, unit: "ml", category: "Estructura" },
-        { description: "Placa de 12,5", rate: 0.7, unit: "un", category: "Emplacado" },
-        { description: "Cinta de papel", rate: 3.4, unit: "ml", category: "Masillado" },
-        { description: "Masilla", rate: 1.8, unit: "kg", category: "Masillado" },
-        { description: "Aislante Acústico", rate: 1, unit: "m²", category: "Aislación" },
-        { description: "Fijaciones", rate: 4, unit: "un", category: "Tornillería" },
-        { description: "Tornillos T1", rate: 5, unit: "un", category: "Tornillería" },
-        { description: "Tornillos T2", rate: 32, unit: "un", category: "Tornillería" },
-    ];
-    
-    return materialsData.map(material => {
-        const { quantity, quantityWithoutWaste } = calculateMaterial(area, material.rate, wasteFactor);
-        return {
-            description: material.description,
-            consumptionRate: material.rate,
-            quantity,
-            quantityWithoutWaste,
-            unit: material.unit,
-            category: material.category,
-        };
-    });
-}
-
-
-/**
- * 8. Calculates materials for "Steel Frame".
- */
-export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): MaterialItem[] {
-    const { length, height, exteriorFinish, insulation, openings = [] } = input;
-    const grossArea = length * height;
-    const openingsArea = openings.reduce((sum, op) => sum + (op.width * op.height), 0);
-    const netArea = grossArea - openingsArea;
-    const wasteFactor = 1.10;
-
-    if (netArea <= 0) return [];
-    
-    const calculatedQuantities: {description: string, quantityWithoutWaste: number, unit: string, category: string}[] = [];
-    const profileLength = 6;
-
-    // Estructura
-    const soleraQty = (length * 2) / profileLength;
-    calculatedQuantities.push({ description: "Solera PGU 100x0.9mm (tira 6m)", quantityWithoutWaste: soleraQty, unit: "un", category: "Estructura"});
-    
-    const numStuds = (length / 0.40) + 1;
-    const openingStuds = openings.length * 3; // dintel, jamba x2
-    const totalStuds = numStuds + openingStuds;
-    const montanteQty = (totalStuds * height) / profileLength;
-    calculatedQuantities.push({ description: "Montante PGC 100x0.9mm (tira 6m)", quantityWithoutWaste: montanteQty, unit: "un", category: "Estructura"});
-    
-    // Arriostramiento
-    const numBraces = (length / 4);
-    const braceLength = Math.sqrt(Math.pow(4, 2) + Math.pow(height, 2));
-    const braceQty = numBraces * braceLength;
-    calculatedQuantities.push({ description: "Cruz de San Andrés (fleje 1.5')", quantityWithoutWaste: braceQty, unit: "ml", category: "Estructura"});
-
-    // Anclajes
-    const anclajeQty = (length / 0.6);
-    calculatedQuantities.push({ description: "Anclaje Químico con Varilla", quantityWithoutWaste: anclajeQty, unit: "un", category: "Anclajes y Tornillería"});
-    const hexQty = totalStuds * 4;
-    calculatedQuantities.push({ description: "Tornillos Hexagonales (10x3/4)", quantityWithoutWaste: hexQty, unit: "un", category: "Anclajes y Tornillería"});
-    
-    // Capa Exterior
-    const osbPanelArea = 1.22 * 2.44;
-    const osbQty = (netArea / osbPanelArea);
-    calculatedQuantities.push({ description: "Placa OSB 11.1mm (1.22x2.44m)", quantityWithoutWaste: osbQty, unit: "un", category: "Capa Exterior"});
-
-    const barreraQty = (grossArea) / 50;
-    calculatedQuantities.push({ description: "Barrera de Agua y Viento (rollo 50m²)", quantityWithoutWaste: barreraQty, unit: "un", category: "Capa Exterior"});
-
-    const tornillosOsbQty = netArea * 25;
-    calculatedQuantities.push({ description: "Tornillos para OSB (10x1 5/8)", quantityWithoutWaste: tornillosOsbQty, unit: "un", category: "Anclajes y Tornillería"});
-    
-    if (exteriorFinish === 'osb_eps') {
-        const epsQty = netArea;
-        calculatedQuantities.push({ description: "Placa EPS 20kg/m³ (espesor 50mm)", quantityWithoutWaste: epsQty, unit: "m²", category: "Capa Exterior"});
-        const baseCoatQty = (netArea * 5) / 25;
-        calculatedQuantities.push({ description: "Base Coat (bolsa 25kg)", quantityWithoutWaste: baseCoatQty, unit: "un", category: "Capa Exterior"});
-        const mallaQty = (netArea) / 50;
-        calculatedQuantities.push({ description: "Malla de Fibra de Vidrio (rollo 50m²)", quantityWithoutWaste: mallaQty, unit: "un", category: "Capa Exterior"});
-    }
-
-    // Aislación Interior
-    if (insulation) {
-        const lanaQty = netArea;
-        calculatedQuantities.push({ description: "Lana de Vidrio 100mm", quantityWithoutWaste: lanaQty, unit: "m²", category: "Aislación y Capa Interior"});
-    }
-    
-    // Capa Interior
-    const gypsumPanelArea = 1.2 * 2.4;
-    const gypsumQty = netArea / gypsumPanelArea;
-    calculatedQuantities.push({ description: "Placa de Yeso 12.5mm (1.20x2.40m)", quantityWithoutWaste: gypsumQty, unit: "un", category: "Aislación y Capa Interior"});
-    
-    const t2Qty = netArea * 15;
-    calculatedQuantities.push({ description: "Tornillos T2 (6x1)", quantityWithoutWaste: t2Qty, unit: "un", category: "Anclajes y Tornillería"});
-
-    const jointLength = netArea * 1.7;
-    const cintaQty = jointLength / 150;
-    calculatedQuantities.push({ description: "Cinta de Papel (rollo 150m)", quantityWithoutWaste: cintaQty, unit: "un", category: "Aislación y Capa Interior"});
-    
-    const masillaQty = (netArea * 1.7) / 32;
-    calculatedQuantities.push({ description: "Masilla para Juntas (balde 32kg)", quantityWithoutWaste: masillaQty, unit: "un", category: "Aislación y Capa Interior"});
-
-    return calculatedQuantities.map(m => {
-        const quantityWithWaste = m.quantityWithoutWaste * wasteFactor;
-        return {
-            description: m.description,
-            unit: m.unit,
-            category: m.category,
-            quantity: Math.ceil(quantityWithWaste),
-            quantityWithoutWaste: m.quantityWithoutWaste,
-            consumptionRate: m.quantityWithoutWaste / grossArea
-        }
-    }).filter(m => m.quantity > 0);
 }
