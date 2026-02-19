@@ -81,8 +81,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         }
         setResults(materials.map(m => ({
           ...m,
-          quantity: Math.ceil(m.quantity),
-          quantityWithoutWaste: parseFloat(m.quantityWithoutWaste?.toFixed(2) ?? '0')
+          quantity: m.quantity,
+          quantityWithoutWaste: m.quantityWithoutWaste
         })));
         setArea(calculatedArea);
       } catch (e: any) {
