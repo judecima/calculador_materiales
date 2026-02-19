@@ -207,7 +207,7 @@ export function calculatePvcSlatsMaterials(input: PvcSlatsMaterialsInput): Mater
 
     const consumptionRates = {
         solera35: 0.715,
-        montante35: 0.89,
+        montante34: 0.89,
         machPvc: 1.78,
         bordeJ: 0.22,
         tarugo8: 2.97,
@@ -218,15 +218,15 @@ export function calculatePvcSlatsMaterials(input: PvcSlatsMaterialsInput): Mater
     };
 
     const materials = [
-        { description: "Solera 35 mm", consumptionRate: consumptionRates.solera35, unit: "ml", category: "Estructura" },
-        { description: "Montante 35 mm", consumptionRate: consumptionRates.montante35, unit: "ml", category: "Estructura" },
-        { description: "Mach PVC 14 mm 20*200*3,00 Mts", consumptionRate: consumptionRates.machPvc, unit: "un", category: "Emplacado" },
+        { description: "Solera 35 mm", consumptionRate: consumptionRates.solera35, unit: "perfil", category: "Estructura" },
+        { description: "Montante 34 mm", consumptionRate: consumptionRates.montante34, unit: "perfil", category: "Estructura" },
+        { description: "Mach PVC 14 mm 20*200*3,00 Mts", consumptionRate: consumptionRates.machPvc, unit: "placa", category: "Emplacado" },
         { description: 'Borde "J"', consumptionRate: consumptionRates.bordeJ, unit: "ml", category: "Estructura" },
-        { description: "Tarugos nº 8", consumptionRate: consumptionRates.tarugo8, unit: "un", category: "Tornillería" },
-        { description: "Tornillos nº 8", consumptionRate: consumptionRates.tornillo8, unit: "un", category: "Tornillería" },
-        { description: "Tornillos T1 punta mecha", consumptionRate: consumptionRates.t1Mecha, unit: "un", category: "Tornillería" },
-        { description: "Tornillos T1 punta aguja", consumptionRate: consumptionRates.t1Aguja, unit: "un", category: "Tornillería" },
-        { description: "Tornillos T2 punta aguja", consumptionRate: consumptionRates.t2Aguja, unit: "un", category: "Tornillería" },
+        { description: "Tarugo 8 mm", consumptionRate: consumptionRates.tarugo8, unit: "unidad", category: "Tornillería" },
+        { description: "Tornillo 8 mm", consumptionRate: consumptionRates.tornillo8, unit: "unidad", category: "Tornillería" },
+        { description: "Tornillo T1 punta mecha", consumptionRate: consumptionRates.t1Mecha, unit: "unidad", category: "Tornillería" },
+        { description: "Tornillo T1 punta aguja", consumptionRate: consumptionRates.t1Aguja, unit: "unidad", category: "Tornillería" },
+        { description: "Tornillo T2 punta aguja", consumptionRate: consumptionRates.t2Aguja, unit: "unidad", category: "Tornillería" },
     ];
     
     return materials.map(m => ({
@@ -366,3 +366,5 @@ export function calculateSteelFrameMaterials(input: SteelFrameMaterialsInput): M
 
     return materials.map(m => ({ ...m, quantity: parseFloat(m.quantity.toFixed(2)) })).filter(m => m.quantity > 0);
 }
+
+    
