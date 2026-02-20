@@ -9,6 +9,7 @@ import {
   calculateRevestimientoMaterials,
   calculateRevestimientoOmegaMaterials,
   calculatePvcSlatsMaterials,
+  calculateTabiqueMaterials,
   type MaterialItem,
 } from "@/lib/calculators";
 
@@ -19,7 +20,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
-type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats";
+type CalculatorType = "ceiling" | "suspendedCeiling" | "suspendedCeiling120x60" | "revestimiento" | "revestimientoOmega" | "pvcSlats" | "tabique";
 
 export function CalculatorView({ activeCalculator }: { activeCalculator: CalculatorType }) {
   const [results, setResults] = React.useState<MaterialItem[] | null>(null);
@@ -68,6 +69,9 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         } else if (type === "pvcSlats") {
             materials = calculatePvcSlatsMaterials(data);
             calculatedArea = data.area;
+        } else if (type === "tabique") {
+            materials = calculateTabiqueMaterials(data);
+            calculatedArea = data.area;
         }
         setResults(materials);
         setArea(calculatedArea);
@@ -100,6 +104,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         return "Revestimiento con Omega";
       case "pvcSlats":
         return "Tablillas de PVC en Galerias";
+      case "tabique":
+        return "Tabique Junta Tomada";
       default:
         return "";
     }
@@ -118,8 +124,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
     const body = results.map((item) => {
         const row = [
             item.description,
-            Math.ceil(item.quantityWithoutWaste ?? 0).toString(),
-            item.quantity.toString(),
+            Math.ceil(item.quantityWithoutWaste).toString(),
+            Math.ceil(item.quantity).toString(),
             item.unit,
         ];
         if (hasConsumptionRate) {
@@ -153,8 +159,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         const baseData: {[key: string]: any} = {
             "Material": item.description,
             "M² del Proyecto": area,
-            "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste ?? 0),
-            "Total con Desperdicio": item.quantity,
+            "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste),
+            "Total con Desperdicio": Math.ceil(item.quantity),
             "Unidad": item.unit,
         };
 
@@ -249,6 +255,15 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             title="Configuración de Tablillas de PVC"
             placeholder="Ej: 175"
           />
+        );
+      case "tabique":
+        return (
+            <SuspendedCeilingCalculatorForm
+                onCalculate={(data) => handleCalculate(data, "tabique")}
+                isLoading={isLoading && lastCalculatedType === "tabique"}
+                title="Configuración del Tabique Junta Tomada"
+                placeholder="Ej: 47"
+            />
         );
       default:
         return null;
