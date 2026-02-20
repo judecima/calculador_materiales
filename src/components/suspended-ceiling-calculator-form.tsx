@@ -28,6 +28,7 @@ type SuspendedCeilingCalculatorFormProps = {
   isLoading: boolean;
   title: string;
   placeholder?: string;
+  note?: React.ReactNode;
 };
 
 export function SuspendedCeilingCalculatorForm({
@@ -35,6 +36,7 @@ export function SuspendedCeilingCalculatorForm({
   isLoading,
   title,
   placeholder = "Ej: 66",
+  note,
 }: SuspendedCeilingCalculatorFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -78,6 +80,8 @@ export function SuspendedCeilingCalculatorForm({
               )}
             />
             
+            {note}
+
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? (
                 <Loader2 className="animate-spin" />

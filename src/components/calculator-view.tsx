@@ -125,7 +125,7 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         const row = [
             item.description,
             Math.ceil(item.quantityWithoutWaste).toString(),
-            Math.ceil(item.quantity).toString(),
+            item.quantity.toString(),
             item.unit,
         ];
         if (hasConsumptionRate) {
@@ -160,7 +160,7 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             "Material": item.description,
             "M² del Proyecto": area,
             "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste),
-            "Total con Desperdicio": Math.ceil(item.quantity),
+            "Total con Desperdicio": item.quantity,
             "Unidad": item.unit,
         };
 
@@ -245,6 +245,11 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
             isLoading={isLoading && lastCalculatedType === "revestimientoOmega"}
             title="Configuración del Revestimiento con Omega"
             placeholder="Ej: 16"
+            note={
+                <div className="p-3 text-center rounded-md bg-destructive text-destructive-foreground font-semibold text-sm">
+                    Si tiene puertas o ventanas, descontar los m2 de las mismas.
+                </div>
+            }
           />
         );
       case "pvcSlats":
