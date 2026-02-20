@@ -86,11 +86,11 @@ export function ResultsView({ results, isLoading, error, activeCalculator, area,
                    <TableCell className="font-medium">{item.description}</TableCell>
                    {hasConsumptionRate && <TableCell className="text-right font-mono">{item.consumptionRate?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</TableCell>}
                    <TableCell className="text-right font-mono">
-                      {Math.ceil(item.quantityWithoutWaste).toString()}
+                      {item.quantityWithoutWaste.toFixed(2)}
                     </TableCell>
 
                     <TableCell className="text-right font-mono">
-                      {item.quantity.toString()}
+                      {item.quantity.toFixed(2)}
                     </TableCell>
                    <TableCell>{item.unit}</TableCell>
                  </TableRow>

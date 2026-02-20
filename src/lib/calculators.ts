@@ -34,7 +34,7 @@ function calculateMaterial(area: number, rate: number, wasteFactor: number) {
 
     return {
         quantityWithoutWaste: quantityWithoutWaste,
-        quantity: Math.ceil(quantityWithWaste),
+        quantity: quantityWithWaste,
     };
 }
 
@@ -86,11 +86,13 @@ export function calculateSuspendedCeilingMaterials(input: AreaInput): MaterialIt
     const materialsData = [
         { description: "Perimetrales de 3 mts", rate: 0.48, unit: "ml", category: "Estructura" },
         { description: "Largueros de 3,66", rate: 0.52, unit: "ml", category: "Estructura" },
-        { description: "Travesaños de 1,22", rate: 2.7, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 0.60", rate: 2.7, unit: "ml", category: "Estructura" },
         { description: "Angulo de ajuste", rate: 0.48, unit: "ml", category: "Estructura" },
-        { description: "Alambre galvanizado", rate: 0.5, unit: "ml", category: "Estructura" },
-        { description: "Fijaciones", rate: 0.8, unit: "un", category: "Tornillería" },
-        { description: "Placa 60x60", rate: 2.9, unit: "un", category: "Placas" },
+        { description: "Placa Nebula de 60x1,20", rate: 1.46, unit: "placa", category: "Estructura" },
+        {description: "Tarugos nº 8", rate: 5, unit: "un", category: "Tornillería" },
+        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta aguja", rate: 2, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T2 punta aguja", rate: 2, unit: "un", category: "Tornillería" },
     ];
 
     return materialsData.map(material => {
@@ -117,11 +119,13 @@ export function calculateSuspendedCeiling120x60Materials(input: AreaInput): Mate
     const materialsData = [
         { description: "Perimetrales de 3 mts", rate: 0.48, unit: "ml", category: "Estructura" },
         { description: "Largueros de 3,66", rate: 0.52, unit: "ml", category: "Estructura" },
-        { description: "Travesaños de 1,22", rate: 1.4, unit: "ml", category: "Estructura" },
+        { description: "Travesaños de 0.60", rate: 1.4, unit: "ml", category: "Estructura" },
         { description: "Angulo de ajuste", rate: 0.48, unit: "ml", category: "Estructura" },
-        { description: "Alambre galvanizado", rate: 0.5, unit: "ml", category: "Estructura" },
-        { description: "Fijaciones", rate: 0.8, unit: "un", category: "Tornillería" },
-        { description: "Placa 120x60", rate: 1.46, unit: "un", category: "Placas" },
+        { description: "Placa Nebula de 60x1,20", rate: 1.46, unit: "placa", category: "Estructura" },
+        {description: "Tarugos nº 8", rate: 5, unit: "un", category: "Tornillería" },
+        { description: "Tornillos nº 8", rate: 5, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T1 punta aguja", rate: 2, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T2 punta aguja", rate: 2, unit: "un", category: "Tornillería" },
     ];
 
 
@@ -216,12 +220,13 @@ export function calculatePvcSlatsMaterials(input: AreaInput): MaterialItem[] {
     const materialsData = [
         { description: 'Solera 35 mm', rate: 0.715, unit: 'perfil', category: 'Estructura' },
         { description: 'Montante 34 mm', rate: 0.89, unit: 'perfil', category: 'Estructura' },
-        { description: 'Machimbre de PVC 200x10 mm', rate: 1, unit: 'm2', category: 'Emplacado' },
+        { description: 'Mach PVC 14 mm 20*200*3,00 Mts', rate: 1.78, unit: 'm2', category: 'Emplacado' },
         { description: 'Borde "J"', rate: 0.22, unit: 'ml', category: 'Estructura' },
         { description: "Tarugos nº 8", rate: 2.97, unit: "un", category: "Tornillería" },
         { description: "Tornillos nº 8", rate: 2.97, unit: "un", category: "Tornillería" },
         { description: "Tornillos T1 punta mecha", rate: 2.97, unit: "un", category: "Tornillería" },
         { description: "Tornillos T1 punta aguja", rate: 20.05, unit: "un", category: "Tornillería" },
+        { description: "Tornillos T2 punta aguja", rate: 3.71, unit: "un", category: "Tornillería" },
     ];
 
     return materialsData.map(material => {

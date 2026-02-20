@@ -124,8 +124,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
     const body = results.map((item) => {
         const row = [
             item.description,
-            Math.ceil(item.quantityWithoutWaste).toString(),
-            item.quantity.toString(),
+            Number(item.quantityWithoutWaste.toFixed(2)),
+            Number(item.quantity.toFixed(2)),
             item.unit,
         ];
         if (hasConsumptionRate) {
@@ -159,8 +159,8 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
         const baseData: {[key: string]: any} = {
             "Material": item.description,
             "M² del Proyecto": area,
-            "Cantidad sin Desperdicio": Math.ceil(item.quantityWithoutWaste),
-            "Total con Desperdicio": item.quantity,
+            "Cantidad sin Desperdicio": Number(item.quantityWithoutWaste.toFixed(2)),
+            "Total con Desperdicio": Number(item.quantity.toFixed(2)),
             "Unidad": item.unit,
         };
 
