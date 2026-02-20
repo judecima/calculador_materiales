@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import {
   Table,
   TableBody,
@@ -15,7 +14,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, Download, FileText, PackageCheck } from "lucide-react";
 import type { MaterialItem } from "@/lib/calculators";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Button } from "./ui/button";
 
 type ResultsViewProps = {
@@ -39,23 +37,8 @@ const ResultsSkeleton = () => (
 );
 
 const WelcomeView = () => {
-  const placeholderImage = PlaceHolderImages.find(p => p.id === 'ceiling-installation');
-  
   return (
     <div className="text-center">
-       {placeholderImage && (
-        <div className="mb-6 overflow-hidden rounded-lg aspect-video">
-          <Image
-            src={placeholderImage.imageUrl}
-            alt={placeholderImage.description}
-            width={1200}
-            height={800}
-            className="object-cover w-full h-full"
-            data-ai-hint={placeholderImage.imageHint}
-            priority
-          />
-        </div>
-      )}
       <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
       <h3 className="mt-4 text-lg font-medium font-headline">Resultados del Cálculo</h3>
       <p className="mt-1 text-sm text-muted-foreground">
@@ -103,11 +86,11 @@ export function ResultsView({ results, isLoading, error, activeCalculator, area,
                    <TableCell className="font-medium">{item.description}</TableCell>
                    {hasConsumptionRate && <TableCell className="text-right font-mono">{item.consumptionRate?.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}</TableCell>}
                    <TableCell className="text-right font-mono">
-                      {item.quantityWithoutWaste?.toFixed(2)}
+                      {Math.ceil(item.quantityWithoutWaste).toString()}
                     </TableCell>
 
                     <TableCell className="text-right font-mono">
-                      {item.quantity.toFixed(2)}
+                      {item.quantity.toString()}
                     </TableCell>
                    <TableCell>{item.unit}</TableCell>
                  </TableRow>

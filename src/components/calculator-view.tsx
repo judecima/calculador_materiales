@@ -276,11 +276,11 @@ export function CalculatorView({ activeCalculator }: { activeCalculator: Calcula
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-      <div className="lg:col-span-2">
+    <div className="grid grid-cols-1 gap-8">
+      <div>
         {renderForm()}
       </div>
-      <div className="lg:col-span-3">
+      <div>
         <ResultsView
           results={results}
           isLoading={isLoading}
